@@ -137,55 +137,28 @@
       transform: translateY(-2px);
     }
 
-    /* Gift intro animations */
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(0.95); opacity: 0.42; }
-      50% { transform: scale(1.08); opacity: 0.85; }
+    /* Stage transitions */
+    #intro-stage {
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .pulse-halo {
-      animation: pulseRing 3.6s ease-in-out infinite;
-    }
-
-    @keyframes orbitSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .orbit-ring {
-      animation: orbitSpin 22s linear infinite;
-    }
-
-    #gift-card {
-      transform-style: preserve-3d;
-      transition: transform 0.24s ease-out, opacity 0.55s ease;
-      position: relative;
-      /* No overflow:hidden so the flying 3D lid & light cones soar outside the card */
-    }
-
-    #gift-sheen-wrap {
-      position: absolute;
-      inset: 0;
-      border-radius: 2rem;
-      overflow: hidden;
+    #intro-stage.is-exiting {
+      opacity: 0;
+      transform: translateY(-16px);
       pointer-events: none;
-      z-index: 1;
     }
 
-    #gift-sheen {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 218, 198, 0.16), transparent 60%);
+    #gift-stage {
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Oversized transparent WebGL viewport so the 3D lid & embers never clip */
+    /* Full-screen frameless WebGL viewport so the 3D gift floats freely */
     #gift-3d-canvas {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: min(460px, 100vw);
-      height: 440px;
-      transform: translate(-50%, -56%);
-      pointer-events: none;
-      z-index: 25;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      cursor: pointer;
     }
     #gift-3d-canvas canvas {
       display: block;
@@ -194,61 +167,54 @@
       outline: none;
     }
 
-    .gift-fade-on-open {
-      transition: opacity 0.38s ease, transform 0.38s ease;
-    }
-    #gift-card.is-charging .gift-fade-on-open {
-      opacity: 0;
-      transform: translateY(-8px);
-      pointer-events: none;
-    }
-
+    /* Ambient shockwave & glow behind the freely floating gift box */
     #gift-ring-wave {
-      position: absolute;
+      position: fixed;
       left: 50%;
-      top: 50%;
-      width: 140px;
-      height: 140px;
-      margin: -70px 0 0 -70px;
+      top: 47%;
+      width: 180px;
+      height: 180px;
+      margin: -90px 0 0 -90px;
       border-radius: 9999px;
       border: 1.5px solid rgba(254, 232, 196, 0.85);
-      box-shadow: 0 0 36px rgba(255, 165, 185, 0.65);
+      box-shadow: 0 0 42px rgba(255, 165, 185, 0.62);
       opacity: 0;
-      transform: scale(0.5);
+      transform: scale(0.45);
       pointer-events: none;
-      transition: transform 0.96s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.92s ease;
-      z-index: 5;
+      transition: transform 0.98s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.92s ease;
+      z-index: 8;
     }
     #gift-core-bloom {
-      position: absolute;
+      position: fixed;
       left: 50%;
-      top: 46%;
-      width: 190px;
-      height: 190px;
-      margin: -95px 0 0 -95px;
+      top: 47%;
+      width: 260px;
+      height: 260px;
+      margin: -130px 0 0 -130px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255, 248, 232, 0.92) 0%, rgba(255, 186, 178, 0.56) 40%, rgba(255, 46, 99, 0) 74%);
+      background: radial-gradient(circle, rgba(255, 248, 232, 0.88) 0%, rgba(255, 178, 168, 0.48) 38%, rgba(255, 46, 99, 0) 74%);
       opacity: 0;
       transform: scale(0.35);
       pointer-events: none;
-      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
-      z-index: 4;
+      transition: transform 0.88s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+      z-index: 7;
     }
 
-    #gift-card.is-lid-open #gift-ring-wave {
-      transform: scale(4.2);
+    #gift-stage.is-lid-open #gift-ring-wave {
+      transform: scale(4.6);
       opacity: 0;
     }
-    #gift-card.is-lid-open #gift-ring-wave.ring-active {
+    #gift-stage.is-lid-open #gift-ring-wave.ring-active {
       opacity: 0.9;
     }
-    #gift-card.is-lid-open #gift-core-bloom {
-      transform: scale(2.8);
-      opacity: 0.92;
+    #gift-stage.is-lid-open #gift-core-bloom {
+      transform: scale(3.2);
+      opacity: 0.88;
     }
-    #gift-card.is-lid-open .gift-cta-label {
+    #gift-stage.is-opening #unwrap-btn {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(12px) scale(0.96);
+      pointer-events: none;
     }
 
     /* 3D viewport & LED controls */
@@ -309,53 +275,47 @@
   <div id="unwrap-flash"></div>
   <canvas id="unwrap-fx"></canvas>
 
-  <!-- ==================== STAGE 1: 3D GIFT UNBOXING ==================== -->
-  <main id="gift-stage" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 overflow-x-clip">
-    <div id="gift-card" class="glass-surface rounded-[2rem] max-w-md w-full px-8 py-11 sm:px-10 sm:py-12 text-center">
-      <div id="gift-sheen-wrap"><div id="gift-sheen"></div></div>
+  <!-- ==================== STAGE 0: MINIMAL OPENING ==================== -->
+  <main id="intro-stage" class="relative z-20 min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center">
+    <p class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.3] font-medium text-white/95 max-w-xl mx-auto mb-10">
+      Din riktiga julklapp är fortfarande på väg – men jag ville att du skulle få öppna och utforska den redan idag.
+    </p>
 
-      <div class="relative z-10">
-        <div class="gift-fade-on-open inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-200/25 bg-amber-200/10 text-amber-100/90 font-mono-tech text-[10px] tracking-[0.2em] uppercase mb-6">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-200"></span>
-          GOD JUL • 2026
-        </div>
-
-        <h1 class="gift-fade-on-open font-editorial text-5xl sm:text-[3.5rem] leading-[0.98] font-semibold tracking-tight text-white mb-4">
-          God Jul, <span class="italic font-medium text-rose-200">Mamma.</span>
-        </h1>
-
-        <p class="gift-fade-on-open text-sm text-rose-100/75 leading-relaxed max-w-xs mx-auto mb-8">
-          Din riktiga julklapp är fortfarande på väg med posten — men jag ville att du skulle få öppna och utforska den redan idag.
-        </p>
-
-        <button type="button" id="unwrap-btn" class="group relative mx-auto block focus:outline-none">
-          <div id="gift-box-wrap" class="relative w-56 h-52 mx-auto flex items-center justify-center">
-            <!-- Soft ambient halo + rotating dashed rose-gold orbit -->
-            <div class="pulse-halo absolute inset-3 rounded-full bg-gradient-to-tr from-rose-500/35 via-amber-200/25 to-rose-300/30 blur-2xl pointer-events-none"></div>
-            <div class="orbit-ring absolute inset-1 rounded-full border border-dashed border-amber-200/20 pointer-events-none"></div>
-
-            <!-- Shockwave ring + central bloom triggered on unwrap -->
-            <div id="gift-ring-wave"></div>
-            <div id="gift-core-bloom"></div>
-
-            <!-- Real-time interactive Three.js 3D Gift Box -->
-            <div id="gift-3d-canvas" aria-hidden="true"></div>
-          </div>
-
-          <span class="gift-cta-label relative z-30 transition-all duration-300 mt-3 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_38px_-10px_rgba(255,220,210,0.45)] group-hover:scale-[1.03] group-hover:bg-rose-50">
-            Öppna din julklapp
-            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </span>
-        </button>
-
-        <p class="gift-fade-on-open mt-6 font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/40 uppercase">
-          Interaktiv 3D-visning
-        </p>
-      </div>
-    </div>
+    <button
+      type="button"
+      id="continue-btn"
+      class="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_40px_-10px_rgba(255,220,210,0.42)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
+    >
+      Fortsätt
+      <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+      </svg>
+    </button>
   </main>
+
+  <!-- ==================== STAGE 1: FREELY FLOATING 3D PRESENT ==================== -->
+  <section id="gift-stage" class="stage-hidden opacity-0 relative z-20 min-h-screen w-full overflow-hidden">
+    <!-- Subtle ambient aura effects on unwrap -->
+    <div id="gift-ring-wave"></div>
+    <div id="gift-core-bloom"></div>
+
+    <!-- Full-viewport transparent Three.js 3D Gift Box (clickable) -->
+    <div id="gift-3d-canvas" aria-label="Interaktiv julklapp"></div>
+
+    <!-- Minimal floating CTA positioned below the hovering 3D gift -->
+    <div class="fixed inset-x-0 bottom-[10vh] sm:bottom-[11vh] flex justify-center z-30 pointer-events-none px-6">
+      <button
+        type="button"
+        id="unwrap-btn"
+        class="pointer-events-auto group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_42px_-10px_rgba(255,220,210,0.45)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
+      >
+        Öppna din julklapp
+        <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  </section>
 
   <!-- ==================== STAGE 2: 3D PRODUCT REVEAL ==================== -->
   <section id="reveal-stage" class="stage-hidden opacity-0 transition-opacity duration-1000 relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -678,17 +638,17 @@
 
     function spawnUnwrapSparks(cx, cy) {
       const palette = ['#fff8e7', '#f7c9a9', '#ff2e63', '#fbcfe8', '#fde68a'];
-      for (let i = 0; i < 95; i++) {
-        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.85;
-        const speed = 2.6 + Math.random() * 10.5;
+      for (let i = 0; i < 110; i++) {
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.9;
+        const speed = 3.0 + Math.random() * 11.5;
         sparks.push({
-          x: cx + (Math.random() - 0.5) * 32,
-          y: cy + (Math.random() - 0.5) * 14,
+          x: cx + (Math.random() - 0.5) * 44,
+          y: cy + (Math.random() - 0.5) * 18,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - Math.random() * 2.4,
-          size: 1.8 + Math.random() * 3.4,
+          vy: Math.sin(angle) * speed - Math.random() * 2.6,
+          size: 1.9 + Math.random() * 3.5,
           life: 1,
-          decay: 0.011 + Math.random() * 0.015,
+          decay: 0.011 + Math.random() * 0.014,
           color: palette[Math.floor(Math.random() * palette.length)]
         });
       }
@@ -755,18 +715,27 @@
     }
 
     // =========================================================================
-    // 1C. REAL-TIME THREE.JS 3D GIFT BOX & CINEMATIC UNBOXING ANIMATION
+    // 1C. FULL-VIEWPORT THREE.JS 3D GIFT BOX (RICH RUBY SATIN & CHAMPAGNE GOLD)
     // =========================================================================
     let giftScene, giftCamera, giftRenderer, giftClock;
-    let giftRoot, giftLidGroup, giftTagPivot, giftBaseMat, giftRibbonMat, giftLidMat;
+    let giftRoot, giftLidGroup, giftTagPivot, giftBaseMat, giftRibbonMat, giftLidRibbonMat, giftLidMat;
     let giftInnerGlowMat, giftInnerLight, giftConeOuterMat, giftConeInnerMat, giftFloorGlowMat;
     let giftOrbitPoints, giftBurstPoints, giftBurstGeo, giftBurstVel = [], giftBurstLife = [];
-    let giftActive = true;
+    let giftInitialized = false;
+    let giftActive = false;
+    let giftRafId = null;
     let giftAnimState = 'idle'; // 'idle' | 'charging' | 'opening'
     let giftStateElapsed = 0;
+    let giftEntryProgress = 0;
     let giftPointerX = 0, giftPointerY = 0;
-    let giftSmoothYaw = -0.52, giftSmoothPitch = 0.24;
+    let giftSmoothYaw = -0.52, giftSmoothPitch = 0.28;
     let giftHoverBoost = 0;
+    let giftBaseCamDist = 5.1;
+
+    // Linear-space color helper so Three.js r128 + sRGBEncoding keeps rich deep ruby tones
+    function linearColor(hex) {
+      return new THREE.Color(hex).convertSRGBToLinear();
+    }
 
     function makeRoundedRectShape(width, depth, radius, bevel) {
       const hw = width * 0.5 - bevel;
@@ -822,7 +791,6 @@
       return geo;
     }
 
-    // Zero-twist flat satin ribbon loop geometry oriented perpendicular to radial plane
     function createBowRibbonGeo(curve, segments, width, thickness, planeNormal) {
       const pts = curve.getPoints(segments);
       const positions = [];
@@ -838,9 +806,8 @@
         tangent.subVectors(next, prev).normalize();
         thickDir.crossVectors(tangent, nVec).normalize();
 
-        // Subtle pinch near the knot so loops look tucked & sculpted
         const t = i / segments;
-        const widthScale = 0.42 + 0.58 * Math.sin(t * Math.PI);
+        const widthScale = 0.45 + 0.55 * Math.sin(t * Math.PI);
         const hw = width * 0.5 * widthScale;
         const ht = thickness * 0.5;
 
@@ -871,25 +838,25 @@
     function createStudioEnvMap(renderer) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x160a14);
+      envScene.background = linearColor(0x0c0409);
 
-      const addPanel = (color, intensity, w, h, pos, look) => {
+      const addPanel = (hex, intensity, w, h, pos, look) => {
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(w, h),
-          new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ color: linearColor(hex).multiplyScalar(intensity), side: THREE.DoubleSide })
         );
         m.position.set(pos[0], pos[1], pos[2]);
         m.lookAt(look[0], look[1], look[2]);
         envScene.add(m);
       };
 
-      addPanel(0xfff4e2, 3.2, 8, 6, [5, 7, 6], [0, 0, 0]);
-      addPanel(0xff9eb8, 2.2, 7, 5, [-6, 3, 4], [0, 0, 0]);
-      addPanel(0xffdfc2, 2.8, 10, 4, [0, 8, -5], [0, 0, 0]);
-      addPanel(0xf5c7a9, 1.5, 6, 4, [6, -2, -5], [0, 0, 0]);
-      addPanel(0xffffff, 1.2, 12, 3, [-4, -4, 6], [0, 0, 0]);
+      // Moody luxury dark-studio softboxes so satin reds stay deep & gold stays warm
+      addPanel(0xffecd2, 2.2, 6, 5, [6, 7, 5], [0, 0, 0]);
+      addPanel(0xd47d8c, 1.1, 6, 4, [-6, 3, 4], [0, 0, 0]);
+      addPanel(0xffe1bd, 1.8, 9, 3, [0, 8, -5], [0, 0, 0]);
+      addPanel(0xd99b6c, 1.1, 5, 4, [6, -1, -5], [0, 0, 0]);
 
-      const rt = pmrem.fromScene(envScene, 0.04);
+      const rt = pmrem.fromScene(envScene, 0.05);
       pmrem.dispose();
       return rt.texture;
     }
@@ -900,22 +867,23 @@
       const ctx = c.getContext('2d');
 
       const g = ctx.createLinearGradient(0, 0, 256, 256);
-      g.addColorStop(0, '#1e0f1c');
-      g.addColorStop(1, '#0e060c');
+      g.addColorStop(0, '#1f0e1b');
+      g.addColorStop(1, '#0b040a');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
 
-      ctx.strokeStyle = 'rgba(230, 184, 156, 0.85)';
+      ctx.strokeStyle = 'rgba(220, 168, 124, 0.9)';
       ctx.lineWidth = 14;
       ctx.strokeRect(18, 18, 220, 220);
 
-      ctx.fillStyle = '#fae1cb';
+      ctx.fillStyle = '#f5d8b8';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'italic 600 132px "Cormorant Garamond", Georgia, serif';
       ctx.fillText('M', 128, 134);
 
       const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
       return tex;
     }
@@ -941,14 +909,20 @@
       return new THREE.CanvasTexture(c);
     }
 
+    function updateGiftCamDist() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      // Keep the freely floating box grand & large on desktop, nicely framed on mobile portrait
+      giftBaseCamDist = aspect < 0.85 ? Math.min(8.2, Math.max(5.5, 4.4 / aspect)) : 4.95;
+    }
+
     function resizeGift3D() {
-      const wrap = document.getElementById('gift-3d-canvas');
-      if (!wrap || !giftRenderer || !giftCamera) return;
-      const w = wrap.clientWidth || 440;
-      const h = wrap.clientHeight || 420;
+      if (!giftRenderer || !giftCamera) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
       giftCamera.aspect = w / h;
       giftCamera.updateProjectionMatrix();
       giftRenderer.setSize(w, h);
+      updateGiftCamDist();
     }
 
     function resetGiftBurstParticles() {
@@ -958,9 +932,9 @@
         pos[i * 3 + 1] = 0.28 + Math.random() * 0.1;
         pos[i * 3 + 2] = (Math.random() - 0.5) * 1.1;
         const ang = Math.random() * Math.PI * 2;
-        const radSpd = 0.45 + Math.random() * 2.15;
+        const radSpd = 0.48 + Math.random() * 2.25;
         giftBurstVel[i * 3] = Math.cos(ang) * radSpd;
-        giftBurstVel[i * 3 + 1] = 2.6 + Math.random() * 4.4;
+        giftBurstVel[i * 3 + 1] = 2.8 + Math.random() * 4.6;
         giftBurstVel[i * 3 + 2] = Math.sin(ang) * radSpd;
         giftBurstLife[i] = 1.0 + Math.random() * 0.4;
       }
@@ -968,92 +942,100 @@
     }
 
     function init3DGiftBox() {
+      if (giftInitialized) {
+        resizeGift3D();
+        return;
+      }
       const wrap = document.getElementById('gift-3d-canvas');
       if (!wrap || typeof THREE === 'undefined') return;
+      giftInitialized = true;
 
-      const initW = wrap.clientWidth || 440;
-      const initH = wrap.clientHeight || 420;
+      const initW = window.innerWidth;
+      const initH = window.innerHeight;
+      updateGiftCamDist();
 
       giftScene = new THREE.Scene();
-      giftCamera = new THREE.PerspectiveCamera(32, initW / initH, 0.1, 40);
-      giftCamera.position.set(0, 0.85, 6.2);
-      giftCamera.lookAt(0, 0.05, 0);
+      giftCamera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 45);
+      giftCamera.position.set(0, 0.72, giftBaseCamDist);
+      giftCamera.lookAt(0, -0.05, 0);
 
       giftRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       giftRenderer.setSize(initW, initH);
       giftRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       giftRenderer.outputEncoding = THREE.sRGBEncoding;
       giftRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-      giftRenderer.toneMappingExposure = 1.14;
+      giftRenderer.toneMappingExposure = 1.0;
       wrap.appendChild(giftRenderer.domElement);
 
-      const envMap = createStudioEnvMap(giftRenderer);
-      giftScene.environment = envMap;
+      giftScene.environment = createStudioEnvMap(giftRenderer);
 
-      // Balanced studio lights
-      giftScene.add(new THREE.HemisphereLight(0xfff5ec, 0x2b0a18, 0.9));
+      // Rich low-key studio lighting
+      giftScene.add(new THREE.HemisphereLight(linearColor(0xfff1e3), linearColor(0x1f050d), 0.48));
 
-      const key = new THREE.DirectionalLight(0xfff9f0, 1.35);
-      key.position.set(3.5, 5.2, 4.8);
+      const key = new THREE.DirectionalLight(linearColor(0xfff5e6), 1.15);
+      key.position.set(3.8, 5.4, 4.6);
       giftScene.add(key);
 
-      const rim = new THREE.DirectionalLight(0xffb4c6, 0.95);
-      rim.position.set(-4.2, 2.2, -3.5);
+      const rim = new THREE.DirectionalLight(linearColor(0xff9bb5), 0.65);
+      rim.position.set(-4.5, 2.0, -3.5);
       giftScene.add(rim);
 
-      const warmBack = new THREE.PointLight(0xffc99f, 0.9, 10);
-      warmBack.position.set(2.5, 1.2, -3.2);
+      const warmBack = new THREE.PointLight(linearColor(0xf5b988), 0.75, 11);
+      warmBack.position.set(2.8, 1.5, -3.0);
       giftScene.add(warmBack);
 
       giftRoot = new THREE.Group();
-      giftRoot.position.y = -0.34;
+      giftRoot.position.y = -0.14;
       giftScene.add(giftRoot);
 
-      // Materials: luxurious ruby satin box & gleaming metallic rose-gold ribbon
+      // Deep velvet ruby satin box & rich champagne rose-gold metallic ribbon
       giftBaseMat = new THREE.MeshPhysicalMaterial({
-        color: 0xa7123b,
-        roughness: 0.34,
+        color: linearColor(0x880b2b),
+        roughness: 0.42,
         metalness: 0.08,
-        clearcoat: 0.55,
-        clearcoatRoughness: 0.25,
-        envMapIntensity: 0.85
+        clearcoat: 0.38,
+        clearcoatRoughness: 0.32,
+        envMapIntensity: 0.65
       });
 
       const velvetInsideMat = new THREE.MeshStandardMaterial({
-        color: 0x3b0516,
-        roughness: 0.92,
+        color: linearColor(0x28040e),
+        roughness: 0.94,
         metalness: 0.02
       });
 
       giftLidMat = new THREE.MeshPhysicalMaterial({
-        color: 0xc81648,
-        roughness: 0.30,
-        metalness: 0.09,
-        clearcoat: 0.62,
-        clearcoatRoughness: 0.22,
-        envMapIntensity: 0.95,
+        color: linearColor(0xa60f35),
+        roughness: 0.38,
+        metalness: 0.1,
+        clearcoat: 0.44,
+        clearcoatRoughness: 0.28,
+        envMapIntensity: 0.72,
         transparent: true,
         opacity: 1.0
       });
 
       giftRibbonMat = new THREE.MeshPhysicalMaterial({
-        color: 0xebbca0,
-        roughness: 0.22,
-        metalness: 0.88,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.16,
-        envMapIntensity: 1.35,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 1.0
+        color: linearColor(0xdca77c),
+        roughness: 0.26,
+        metalness: 0.86,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.2,
+        envMapIntensity: 1.05,
+        side: THREE.DoubleSide
       });
+
+      // Separate ribbon material for lid + bow so base ribbons stay solid when lid fades out
+      giftLidRibbonMat = giftRibbonMat.clone();
+      giftLidRibbonMat.transparent = true;
+      giftLidRibbonMat.opacity = 1.0;
 
       // ---- 1. HOLLOW BEVELED BASE ----
       const baseWalls = new THREE.Mesh(
         createBeveledBoxGeo(1.66, 1.08, 1.66, 0.15, 0.036, 1.40, 1.40, 0.08),
         giftBaseMat
       );
-      baseWalls.position.y = -0.10; // spans -0.64 to +0.44
+      baseWalls.position.y = -0.10;
       giftRoot.add(baseWalls);
 
       const baseFloor = new THREE.Mesh(
@@ -1063,7 +1045,6 @@
       baseFloor.position.y = -0.56;
       giftRoot.add(baseFloor);
 
-      // Base vertical satin ribbons hugging all 4 sides cleanly
       const baseRibZ = new THREE.Mesh(createBeveledBoxGeo(0.27, 1.05, 1.71, 0.025, 0.012), giftRibbonMat);
       baseRibZ.position.y = -0.11;
       giftRoot.add(baseRibZ);
@@ -1074,7 +1055,7 @@
 
       // ---- 2. GLOWING INTERIOR CAVITY + POINT LIGHT + VOLUMETRIC CONES ----
       giftInnerGlowMat = new THREE.MeshBasicMaterial({
-        color: 0xfff1d6,
+        color: linearColor(0xfff1d6),
         transparent: true,
         opacity: 0.0,
         side: THREE.DoubleSide
@@ -1084,7 +1065,7 @@
       cavityPlane.position.y = 0.22;
       giftRoot.add(cavityPlane);
 
-      giftInnerLight = new THREE.PointLight(0xffcbbe, 0.0, 7.5);
+      giftInnerLight = new THREE.PointLight(linearColor(0xffc6b8), 0.0, 8.5);
       giftInnerLight.position.set(0, 0.58, 0);
       giftRoot.add(giftInnerLight);
 
@@ -1096,8 +1077,8 @@
         depthWrite: false,
         blending: THREE.NormalBlending
       });
-      const coneOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 0.62, 3.6, 36, 1, true), giftConeOuterMat);
-      coneOuter.position.y = 2.02;
+      const coneOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 0.62, 4.0, 36, 1, true), giftConeOuterMat);
+      coneOuter.position.y = 2.22;
       giftRoot.add(coneOuter);
 
       giftConeInnerMat = new THREE.MeshBasicMaterial({
@@ -1108,49 +1089,56 @@
         depthWrite: false,
         blending: THREE.AdditiveBlending
       });
-      const coneInner = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.44, 3.2, 32, 1, true), giftConeInnerMat);
-      coneInner.position.y = 1.82;
+      const coneInner = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.44, 3.6, 32, 1, true), giftConeInnerMat);
+      coneInner.position.y = 2.02;
       giftRoot.add(coneInner);
 
-      // ---- 3. HANGING LUXURY "M" GIFT TAG (SWINGS FROM FRONT RIBBON) ----
+      // ---- 3. HANGING LUXURY "M" GIFT TAG (ATTACHED WITH GOLD CORD TO RIBBON) ----
       giftTagPivot = new THREE.Group();
-      giftTagPivot.position.set(0.38, 0.06, 0.875);
+      giftTagPivot.position.set(0.14, 0.22, 0.865);
       giftRoot.add(giftTagPivot);
 
-      const tagRing = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.011, 10, 24), giftRibbonMat);
-      tagRing.position.set(0, 0, -0.01);
+      const cordCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.02, -0.01),
+        new THREE.Vector3(0.08, -0.10, 0.01),
+        new THREE.Vector3(0.14, -0.22, 0.015)
+      ]);
+      const tagCord = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 12, 0.0085, 8, false), giftRibbonMat);
+      giftTagPivot.add(tagCord);
+
+      const tagRing = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.0085, 10, 20), giftRibbonMat);
+      tagRing.position.set(0.14, -0.225, 0.015);
       tagRing.rotation.y = Math.PI / 2;
       giftTagPivot.add(tagRing);
 
       const tagBodyMat = new THREE.MeshStandardMaterial({
-        color: 0x160a14,
-        roughness: 0.45,
+        color: linearColor(0x140811),
+        roughness: 0.48,
         metalness: 0.35
       });
       const tagBody = new THREE.Mesh(createBeveledBoxGeo(0.32, 0.36, 0.036, 0.04, 0.008), tagBodyMat);
-      tagBody.position.set(0, -0.21, 0.015);
+      tagBody.position.set(0.14, -0.41, 0.015);
       giftTagPivot.add(tagBody);
 
       const tagFaceMat = new THREE.MeshStandardMaterial({
         map: createTagTexture(),
-        roughness: 0.36,
-        metalness: 0.42
+        roughness: 0.38,
+        metalness: 0.35
       });
       const tagFace = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.31), tagFaceMat);
-      tagFace.position.set(0, -0.21, 0.036);
+      tagFace.position.set(0.14, -0.41, 0.036);
       giftTagPivot.add(tagFace);
 
       const tagBack = tagFace.clone();
       tagBack.rotation.y = Math.PI;
-      tagBack.position.set(0, -0.21, -0.006);
+      tagBack.position.set(0.14, -0.41, -0.006);
       giftTagPivot.add(tagBack);
 
-      // ---- 4. HOLLOW BEVELED LID + SCULPTED 3D SATIN BOW ----
+      // ---- 4. HOLLOW BEVELED LID + FULLER SCULPTED 3D SATIN BOW ----
       giftLidGroup = new THREE.Group();
       giftLidGroup.position.set(0, 0.40, 0);
       giftRoot.add(giftLidGroup);
 
-      // Hollow skirt rim around base lip
       const lidSkirt = new THREE.Mesh(
         createBeveledBoxGeo(1.80, 0.28, 1.80, 0.16, 0.032, 1.67, 1.67, 0.11),
         giftLidMat
@@ -1158,7 +1146,6 @@
       lidSkirt.position.y = -0.06;
       giftLidGroup.add(lidSkirt);
 
-      // Solid lid roof cap
       const lidTopCap = new THREE.Mesh(
         createBeveledBoxGeo(1.80, 0.12, 1.80, 0.16, 0.032),
         giftLidMat
@@ -1166,29 +1153,29 @@
       lidTopCap.position.y = 0.09;
       giftLidGroup.add(lidTopCap);
 
-      // Crossed satin ribbons wrapping over the lid & down its skirts
-      const lidRibZ = new THREE.Mesh(createBeveledBoxGeo(0.285, 0.365, 1.845, 0.028, 0.014), giftRibbonMat);
+      const lidRibZ = new THREE.Mesh(createBeveledBoxGeo(0.285, 0.365, 1.845, 0.028, 0.014), giftLidRibbonMat);
       lidRibZ.position.y = -0.01;
       giftLidGroup.add(lidRibZ);
 
-      const lidRibX = new THREE.Mesh(createBeveledBoxGeo(1.845, 0.365, 0.285, 0.028, 0.014), giftRibbonMat);
+      const lidRibX = new THREE.Mesh(createBeveledBoxGeo(1.845, 0.365, 0.285, 0.028, 0.014), giftLidRibbonMat);
       lidRibX.position.y = -0.01;
       giftLidGroup.add(lidRibX);
 
-      // Sculpted center knot cushion
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.155, 22, 16), giftRibbonMat);
-      knot.scale.set(1.08, 0.72, 1.08);
-      knot.position.y = 0.20;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.175, 24, 18), giftLidRibbonMat);
+      knot.scale.set(1.12, 0.78, 1.12);
+      knot.position.y = 0.21;
       giftLidGroup.add(knot);
 
-      // 4 primary + secondary sculpted 3D bow loops
+      // Plush 8-loop satin bow
       const loopSpecs = [
-        { phi: Math.PI * 0.25,  reach: 0.72, lift: 0.56, width: 0.25, thick: 0.036 },
-        { phi: Math.PI * 1.25,  reach: 0.72, lift: 0.56, width: 0.25, thick: 0.036 },
-        { phi: Math.PI * 0.75,  reach: 0.64, lift: 0.44, width: 0.22, thick: 0.032 },
-        { phi: Math.PI * 1.75,  reach: 0.64, lift: 0.44, width: 0.22, thick: 0.032 },
-        { phi: 0.0,             reach: 0.48, lift: 0.62, width: 0.20, thick: 0.030 },
-        { phi: Math.PI,         reach: 0.48, lift: 0.62, width: 0.20, thick: 0.030 }
+        { phi: Math.PI * 0.22, reach: 0.78, lift: 0.62, width: 0.31, thick: 0.048 },
+        { phi: Math.PI * 1.22, reach: 0.78, lift: 0.62, width: 0.31, thick: 0.048 },
+        { phi: Math.PI * 0.78, reach: 0.74, lift: 0.50, width: 0.29, thick: 0.044 },
+        { phi: Math.PI * 1.78, reach: 0.74, lift: 0.50, width: 0.29, thick: 0.044 },
+        { phi: 0.0,            reach: 0.54, lift: 0.70, width: 0.26, thick: 0.042 },
+        { phi: Math.PI,        reach: 0.54, lift: 0.70, width: 0.26, thick: 0.042 },
+        { phi: Math.PI * 0.5,  reach: 0.50, lift: 0.66, width: 0.25, thick: 0.040 },
+        { phi: Math.PI * 1.5,  reach: 0.50, lift: 0.66, width: 0.25, thick: 0.040 }
       ];
 
       loopSpecs.forEach((s) => {
@@ -1196,29 +1183,27 @@
         const dz = Math.sin(s.phi);
         const planeNormal = new THREE.Vector3(-dz, 0, dx);
         const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(dx * 0.04, 0.17, dz * 0.04),
-          new THREE.Vector3(dx * s.reach * 0.58, 0.17 + s.lift * 1.05, dz * s.reach * 0.58),
-          new THREE.Vector3(dx * s.reach, 0.17 + s.lift * 0.58, dz * s.reach),
-          new THREE.Vector3(dx * s.reach * 0.68, 0.16, dz * s.reach * 0.68),
-          new THREE.Vector3(dx * 0.05, 0.16, dz * 0.05)
+          new THREE.Vector3(dx * 0.04, 0.18, dz * 0.04),
+          new THREE.Vector3(dx * s.reach * 0.56, 0.18 + s.lift * 1.06, dz * s.reach * 0.56),
+          new THREE.Vector3(dx * s.reach, 0.18 + s.lift * 0.54, dz * s.reach),
+          new THREE.Vector3(dx * s.reach * 0.68, 0.165, dz * s.reach * 0.68),
+          new THREE.Vector3(dx * 0.05, 0.165, dz * 0.05)
         ]);
-        const loopMesh = new THREE.Mesh(
+        giftLidGroup.add(new THREE.Mesh(
           createBowRibbonGeo(curve, 36, s.width, s.thick, planeNormal),
-          giftRibbonMat
-        );
-        giftLidGroup.add(loopMesh);
+          giftLidRibbonMat
+        ));
       });
 
-      // Soft draped ribbon tails resting across the lid corners
       [-1, 1].forEach((side) => {
         const tailCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(side * 0.05, 0.18, 0.08),
-          new THREE.Vector3(side * 0.26, 0.21, 0.36),
-          new THREE.Vector3(side * 0.44, 0.16, 0.66),
-          new THREE.Vector3(side * 0.52, 0.155, 0.85)
+          new THREE.Vector3(side * 0.28, 0.21, 0.36),
+          new THREE.Vector3(side * 0.46, 0.16, 0.66),
+          new THREE.Vector3(side * 0.56, 0.155, 0.88)
         ]);
         const normal = new THREE.Vector3(0.92 * side, 0.1, -0.35).normalize();
-        giftLidGroup.add(new THREE.Mesh(createBowRibbonGeo(tailCurve, 22, 0.16, 0.022, normal), giftRibbonMat));
+        giftLidGroup.add(new THREE.Mesh(createBowRibbonGeo(tailCurve, 22, 0.19, 0.028, normal), giftLidRibbonMat));
       });
 
       // ---- 5. FLOOR GLOW & AMBIENT ORBITING STARDUST ----
@@ -1226,23 +1211,23 @@
 
       giftFloorGlowMat = new THREE.MeshBasicMaterial({
         map: glowTex,
-        color: 0xff3b6f,
+        color: linearColor(0xdf1d52),
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.34,
         depthWrite: false
       });
-      const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), giftFloorGlowMat);
+      const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 4.0), giftFloorGlowMat);
       floorGlow.rotation.x = -Math.PI / 2;
       floorGlow.position.y = -0.96;
       giftRoot.add(floorGlow);
 
-      const orbCount = 56;
+      const orbCount = 68;
       const orbPos = new Float32Array(orbCount * 3);
       for (let i = 0; i < orbCount; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const rad = 1.25 + Math.random() * 0.9;
+        const rad = 1.35 + Math.random() * 1.15;
         orbPos[i * 3] = Math.cos(ang) * rad;
-        orbPos[i * 3 + 1] = -0.45 + Math.random() * 1.9;
+        orbPos[i * 3 + 1] = -0.55 + Math.random() * 2.15;
         orbPos[i * 3 + 2] = Math.sin(ang) * rad;
       }
       const orbGeo = new THREE.BufferGeometry();
@@ -1251,8 +1236,8 @@
         orbGeo,
         new THREE.PointsMaterial({
           map: glowTex,
-          color: 0xffe4c4,
-          size: 0.105,
+          color: linearColor(0xffe6c7),
+          size: 0.115,
           transparent: true,
           opacity: 0.72,
           blending: THREE.AdditiveBlending,
@@ -1262,7 +1247,7 @@
       giftRoot.add(giftOrbitPoints);
 
       // ---- 6. 3D ERUPTION EMBERS (HIDDEN UNTIL LID POPS) ----
-      const bCount = 160;
+      const bCount = 175;
       const bPos = new Float32Array(bCount * 3);
       giftBurstVel = new Float32Array(bCount * 3);
       giftBurstLife = new Float32Array(bCount);
@@ -1272,8 +1257,8 @@
         giftBurstGeo,
         new THREE.PointsMaterial({
           map: glowTex,
-          color: 0xfff0d1,
-          size: 0.18,
+          color: linearColor(0xfff0d1),
+          size: 0.19,
           transparent: true,
           opacity: 0.0,
           blending: THREE.AdditiveBlending,
@@ -1286,19 +1271,25 @@
       window.addEventListener('resize', resizeGift3D);
 
       giftClock = new THREE.Clock();
-      animateGift3D();
+      startGiftLoop();
     }
 
     function animateGift3D() {
-      if (!giftActive || !giftRenderer) return;
-      requestAnimationFrame(animateGift3D);
+      if (!giftActive || !giftRenderer) {
+        giftRafId = null;
+        return;
+      }
+      giftRafId = requestAnimationFrame(animateGift3D);
 
       const dt = Math.min(giftClock.getDelta(), 0.05);
       const t = giftClock.elapsedTime;
 
       if (giftAnimState === 'idle') {
-        const idleYaw = -0.52 + Math.sin(t * 0.55) * 0.42 + giftPointerX * 0.52;
-        const idlePitch = 0.24 + Math.cos(t * 0.45) * 0.06 + giftPointerY * 0.28;
+        giftEntryProgress = Math.min(1, giftEntryProgress + dt * 1.45);
+        const entryEase = 1 - Math.pow(1 - giftEntryProgress, 3);
+
+        const idleYaw = -0.52 + Math.sin(t * 0.5) * 0.42 + giftPointerX * 0.58;
+        const idlePitch = 0.27 + Math.cos(t * 0.42) * 0.06 + giftPointerY * 0.28;
         const lerpK = 1 - Math.exp(-dt * 4.5);
         giftSmoothYaw += (idleYaw - giftSmoothYaw) * lerpK;
         giftSmoothPitch += (idlePitch - giftSmoothPitch) * lerpK;
@@ -1306,31 +1297,31 @@
         giftRoot.rotation.y = giftSmoothYaw;
         giftRoot.rotation.x = giftSmoothPitch;
         giftRoot.rotation.z = Math.sin(t * 0.85) * 0.025;
-        giftRoot.position.y = -0.34 + Math.sin(t * 1.45) * 0.075 + giftHoverBoost * 0.06;
-        giftRoot.scale.setScalar(1.0 + giftHoverBoost * 0.05);
+        giftRoot.position.y = -0.14 + Math.sin(t * 1.35) * 0.09 + giftHoverBoost * 0.06;
+        giftRoot.scale.setScalar((0.84 + 0.16 * entryEase) * (1.0 + giftHoverBoost * 0.05));
 
         giftLidGroup.position.set(0, 0.40, 0);
         giftLidGroup.rotation.set(0, 0, 0);
         giftLidMat.opacity = 1.0;
+        giftLidRibbonMat.opacity = 1.0;
 
-        // Subtle pendulum sway on the "M" gift tag
-        giftTagPivot.rotation.z = Math.sin(t * 1.85) * 0.08 + giftPointerX * 0.14;
-        giftTagPivot.rotation.x = Math.cos(t * 1.35) * 0.04;
+        giftTagPivot.rotation.z = Math.sin(t * 1.75) * 0.07 + giftPointerX * 0.14;
+        giftTagPivot.rotation.x = Math.cos(t * 1.3) * 0.035;
 
         giftInnerGlowMat.opacity = 0;
         giftInnerLight.intensity = 0;
         giftConeOuterMat.opacity = 0;
         giftConeInnerMat.opacity = 0;
         giftBurstPoints.material.opacity = 0;
-        giftFloorGlowMat.opacity = 0.36 + 0.10 * Math.sin(t * 1.45);
-        giftCamera.position.set(0, 0.85, 6.2);
-        giftCamera.lookAt(0, 0.05, 0);
+        giftFloorGlowMat.opacity = 0.30 + 0.09 * Math.sin(t * 1.35);
+
+        giftCamera.position.set(0, 0.72, giftBaseCamDist);
+        giftCamera.lookAt(0, -0.05, 0);
 
       } else if (giftAnimState === 'charging') {
         giftStateElapsed += dt;
         const p = Math.min(1, giftStateElapsed / 0.48);
 
-        // Anticipation squash + rising shiver
         const shake = Math.sin(giftStateElapsed * 56) * (0.04 + 0.07 * p);
         const sqY = 1.0 - 0.12 * Math.sin(p * Math.PI);
         const sqXZ = 1.0 + 0.07 * Math.sin(p * Math.PI);
@@ -1339,48 +1330,46 @@
         giftRoot.rotation.y += (-0.36 - giftRoot.rotation.y) * (1 - Math.exp(-dt * 8));
         giftRoot.rotation.x += (0.28 - giftRoot.rotation.x) * (1 - Math.exp(-dt * 8));
         giftRoot.rotation.z = shake;
-        giftRoot.position.y = -0.34 - 0.07 * Math.sin(p * Math.PI);
+        giftRoot.position.y = -0.14 - 0.08 * Math.sin(p * Math.PI);
 
-        // Lid cracks open leaking bright warm light seam!
-        giftLidGroup.position.y = 0.40 + p * 0.13;
+        giftLidGroup.position.y = 0.40 + p * 0.14;
         giftLidGroup.rotation.z = shake * 1.2;
         giftLidGroup.rotation.x = -p * 0.09;
 
-        giftTagPivot.rotation.z = shake * 3.8;
+        giftTagPivot.rotation.z = shake * 3.4;
         giftInnerGlowMat.opacity = p * 0.92;
         giftInnerLight.intensity = p * 5.2;
-        giftFloorGlowMat.opacity = 0.45 + p * 0.35;
-        giftCamera.position.z = 6.2 + p * 0.38;
+        giftFloorGlowMat.opacity = 0.38 + p * 0.35;
+        giftCamera.position.z = giftBaseCamDist + p * 0.4;
 
       } else if (giftAnimState === 'opening') {
         giftStateElapsed += dt;
         const p = Math.min(1, giftStateElapsed / 0.95);
         const easeOut = 1 - Math.pow(1 - p, 3);
 
-        // Box recoil back to poised scale
         giftRoot.scale.lerp(new THREE.Vector3(1, 1, 1), 1 - Math.exp(-dt * 12));
         giftRoot.rotation.z *= Math.exp(-dt * 10);
-        giftRoot.position.y = -0.34 - 0.16 * Math.sin(Math.min(1, p * 2.2) * Math.PI) * (1 - p);
+        giftRoot.position.y = -0.14 - 0.16 * Math.sin(Math.min(1, p * 2.2) * Math.PI) * (1 - p);
 
-        // Lid & bow rocket upward, tumbling smoothly out of frame
-        giftLidGroup.position.y = 0.53 + easeOut * 3.65;
-        giftLidGroup.position.x = -easeOut * 1.12;
+        giftLidGroup.position.y = 0.54 + easeOut * 3.85;
+        giftLidGroup.position.x = -easeOut * 1.15;
         giftLidGroup.position.z = -easeOut * 0.95;
-        giftLidGroup.rotation.x = -0.09 - easeOut * 1.28;
+        giftLidGroup.rotation.x = -0.09 - easeOut * 1.3;
         giftLidGroup.rotation.z = easeOut * 0.72;
         giftLidGroup.rotation.y = easeOut * 0.95;
-        giftLidMat.opacity = Math.max(0, 1 - Math.pow(p, 1.9));
 
-        giftTagPivot.rotation.z = Math.sin(giftStateElapsed * 14) * 0.45 * (1 - p);
+        const lidAlpha = Math.max(0, 1 - Math.pow(p, 1.9));
+        giftLidMat.opacity = lidAlpha;
+        giftLidRibbonMat.opacity = lidAlpha;
 
-        // Intense radiant inner glow & volumetric cones shooting upward
+        giftTagPivot.rotation.z = Math.sin(giftStateElapsed * 14) * 0.42 * (1 - p);
+
         giftInnerGlowMat.opacity = 1.0;
         giftInnerLight.intensity = 6.5 + Math.sin(giftStateElapsed * 12) * 1.2;
         giftConeOuterMat.opacity = Math.min(0.86, easeOut * 1.2);
         giftConeInnerMat.opacity = Math.min(0.95, easeOut * 1.35);
-        giftFloorGlowMat.opacity = 0.78;
+        giftFloorGlowMat.opacity = 0.72;
 
-        // 3D eruption embers shooting up & swirling outward
         giftBurstPoints.material.opacity = Math.min(1.0, easeOut * 1.6);
         const arr = giftBurstGeo.attributes.position.array;
         for (let i = 0; i < giftBurstLife.length; i++) {
@@ -1393,65 +1382,27 @@
         }
         giftBurstGeo.attributes.position.needsUpdate = true;
 
-        // Dramatic camera dolly-in straight toward the glowing open cavity
-        giftCamera.position.z = 6.58 - easeOut * 2.55;
-        giftCamera.position.y = 0.85 + easeOut * 1.05;
-        giftCamera.lookAt(0, 0.05 + easeOut * 0.35, 0);
+        giftCamera.position.z = (giftBaseCamDist + 0.4) - easeOut * 2.2;
+        giftCamera.position.y = 0.72 + easeOut * 0.98;
+        giftCamera.lookAt(0, -0.05 + easeOut * 0.35, 0);
       }
 
       if (giftOrbitPoints) {
-        giftOrbitPoints.rotation.y = t * (giftAnimState === 'opening' ? 1.8 : 0.28);
+        giftOrbitPoints.rotation.y = t * (giftAnimState === 'opening' ? 1.8 : 0.25);
       }
 
       giftRenderer.render(giftScene, giftCamera);
     }
 
     function startGiftLoop() {
-      if (giftActive) return;
       giftActive = true;
       if (giftClock) giftClock.getDelta();
       resizeGift3D();
-      animateGift3D();
+      if (!giftRafId) animateGift3D();
     }
 
-    // Initialize 3D Gift Box right away on Stage 1
-    init3DGiftBox();
-
-    // Pointer tracking drives smooth 3D gift tilt & card sheen
-    const giftCard = document.getElementById('gift-card');
-    const unwrapBtn = document.getElementById('unwrap-btn');
-    let isUnwrapping = false;
-
-    document.getElementById('gift-stage').addEventListener('pointermove', (e) => {
-      if (isUnwrapping) return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      giftPointerX = Math.max(-1, Math.min(1, nx));
-      giftPointerY = Math.max(-1, Math.min(1, ny));
-    });
-
-    giftCard.addEventListener('pointermove', (e) => {
-      if (isUnwrapping) return;
-      const rect = giftCard.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      giftCard.style.setProperty('--mx', `${px * 100}%`);
-      giftCard.style.setProperty('--my', `${py * 100}%`);
-      const rx = (0.5 - py) * 5;
-      const ry = (px - 0.5) * 6;
-      giftCard.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    });
-    giftCard.addEventListener('pointerleave', () => {
-      if (!isUnwrapping) {
-        giftCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
-      }
-    });
-
-    unwrapBtn.addEventListener('pointerenter', () => { giftHoverBoost = 1; });
-    unwrapBtn.addEventListener('pointerleave', () => { giftHoverBoost = 0; });
-
     // =========================================================================
-    // 2. THREE.JS HIGH-PRECISION VEOLUMI LED FACE MASK
+    // 2. THREE.JS HIGH-PRECISION VEOLUMI LED FACE MASK (STAGE 2)
     // =========================================================================
     let scene, camera, renderer, maskGroup, particleCloud, particleMat;
     let outerMat, innerMat, eyeGasketMat, ledMat, ledInstanced, innerLight, rimLight;
@@ -2305,9 +2256,48 @@
     }
 
     // =========================================================================
-    // 3. UI INTERACTIONS & CINEMATIC 3D UNWRAP HANDOFF
+    // 3. STAGE FLOW: INTRO -> FLOATING 3D PRESENT -> VEOLUMI 3D MASK
     // =========================================================================
+    const introStage = document.getElementById('intro-stage');
+    const giftStage = document.getElementById('gift-stage');
+    const revealStage = document.getElementById('reveal-stage');
+    const continueBtn = document.getElementById('continue-btn');
+    const unwrapBtn = document.getElementById('unwrap-btn');
+    const giftCanvasWrap = document.getElementById('gift-3d-canvas');
     const spinBtn = document.getElementById('spin-btn');
+    let isUnwrapping = false;
+
+    // Stage 0 -> Stage 1
+    continueBtn.addEventListener('click', () => {
+      continueBtn.disabled = true;
+      introStage.classList.add('is-exiting');
+
+      setTimeout(() => {
+        introStage.classList.add('stage-hidden');
+        giftStage.classList.remove('stage-hidden');
+        giftAnimState = 'idle';
+        giftEntryProgress = 0;
+        giftStateElapsed = 0;
+        init3DGiftBox();
+        startGiftLoop();
+
+        requestAnimationFrame(() => {
+          giftStage.style.opacity = '1';
+        });
+      }, 480);
+    });
+
+    // Cursor parallax tilting for the freely floating 3D gift
+    document.addEventListener('pointermove', (e) => {
+      if (!giftActive || isUnwrapping) return;
+      giftPointerX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+      giftPointerY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+    });
+
+    unwrapBtn.addEventListener('pointerenter', () => { giftHoverBoost = 1; });
+    unwrapBtn.addEventListener('pointerleave', () => { giftHoverBoost = 0; });
+    giftCanvasWrap.addEventListener('pointerenter', () => { giftHoverBoost = 0.6; });
+    giftCanvasWrap.addEventListener('pointerleave', () => { giftHoverBoost = 0; });
 
     function setLedMode(btn) {
       const hex = btn.dataset.color;
@@ -2340,47 +2330,42 @@
       glowSprites.forEach((gs) => gs.sprite.material.color.set(hex));
     }
 
+    // Stage 1 -> Stage 2 (3D Unboxing)
     function unwrapGift() {
-      if (isUnwrapping) return;
+      if (isUnwrapping || !giftActive) return;
       isUnwrapping = true;
 
-      const giftStage = document.getElementById('gift-stage');
-      const revealStage = document.getElementById('reveal-stage');
       const flashEl = document.getElementById('unwrap-flash');
       const ringEl = document.getElementById('gift-ring-wave');
-      const boxRect = document.getElementById('gift-box-wrap').getBoundingClientRect();
-      const bx = boxRect.left + boxRect.width * 0.5;
-      const by = boxRect.top + boxRect.height * 0.44;
-      const originX = bx / window.innerWidth;
-      const originY = by / window.innerHeight;
+      const bx = window.innerWidth * 0.5;
+      const by = window.innerHeight * 0.46;
 
-      unwrapBtn.style.pointerEvents = 'none';
-      giftCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
-      giftCard.classList.add('is-charging');
+      giftStage.classList.add('is-opening');
+      giftCanvasWrap.style.pointerEvents = 'none';
 
-      // Phase 1: 3D crouch, shake & cracked-open light seam
+      // Phase 1: 3D crouch, shake & cracked light seam
       giftAnimState = 'charging';
       giftStateElapsed = 0;
 
-      // Pre-initialize 3D mask while box shakes so the reveal has zero stutter
+      // Pre-initialize 3D mask while box shakes for zero-stutter reveal
       setTimeout(() => { init3DMask(); }, 80);
 
-      // Phase 2: 3D lid pops & spirals away, volumetric rays + 3D embers + confetti burst
+      // Phase 2: 3D lid pops & spirals off, rays + embers + confetti burst
       setTimeout(() => {
         giftAnimState = 'opening';
         giftStateElapsed = 0;
         if (giftBurstGeo) resetGiftBurstParticles();
 
-        giftCard.classList.add('is-lid-open');
+        giftStage.classList.add('is-lid-open');
         ringEl.classList.add('ring-active');
         spawnUnwrapSparks(bx, by);
 
         if (typeof confetti === 'function') {
           const colors = ['#ff2e63', '#f5c7a9', '#fff4d4', '#fbcfe8', '#ffffff'];
-          confetti({ particleCount: 95, spread: 74, startVelocity: 46, origin: { x: originX, y: originY }, colors });
+          confetti({ particleCount: 100, spread: 76, startVelocity: 48, origin: { x: 0.5, y: 0.46 }, colors });
           setTimeout(() => {
-            confetti({ particleCount: 55, angle: 60, spread: 58, startVelocity: 48, origin: { x: 0.14, y: 0.68 }, colors });
-            confetti({ particleCount: 55, angle: 120, spread: 58, startVelocity: 48, origin: { x: 0.86, y: 0.68 }, colors });
+            confetti({ particleCount: 55, angle: 60, spread: 58, startVelocity: 50, origin: { x: 0.14, y: 0.68 }, colors });
+            confetti({ particleCount: 55, angle: 120, spread: 58, startVelocity: 50, origin: { x: 0.86, y: 0.68 }, colors });
           }, 210);
         }
       }, 480);
@@ -2390,7 +2375,7 @@
         flashEl.classList.add('is-flashing');
       }, 980);
 
-      // Phase 3: Pause hidden Stage 1 renderer & launch 3D LED mask dolly-in
+      // Phase 3: Pause hidden gift renderer & launch 3D LED mask dolly-in
       setTimeout(() => {
         giftActive = false;
         giftStage.classList.add('stage-hidden');
@@ -2419,10 +2404,10 @@
     }
 
     unwrapBtn.addEventListener('click', unwrapGift);
+    giftCanvasWrap.addEventListener('click', unwrapGift);
 
+    // Replay returns directly to the floating 3D present
     document.getElementById('replay-btn').addEventListener('click', () => {
-      const giftStage = document.getElementById('gift-stage');
-      const revealStage = document.getElementById('reveal-stage');
       const ringEl = document.getElementById('gift-ring-wave');
       const flashEl = document.getElementById('unwrap-flash');
 
@@ -2430,20 +2415,21 @@
       setTimeout(() => {
         revealStage.classList.add('stage-hidden');
         flashEl.classList.remove('is-flashing');
-        giftCard.classList.remove('is-charging', 'is-lid-open');
+        giftStage.classList.remove('is-opening', 'is-lid-open', 'stage-hidden');
         ringEl.classList.remove('ring-active');
-        giftCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
-        unwrapBtn.style.pointerEvents = 'auto';
-        giftStage.classList.remove('stage-hidden');
+        giftCanvasWrap.style.pointerEvents = 'auto';
         window.scrollTo({ top: 0, behavior: 'auto' });
 
-        // Reset 3D gift box cleanly & resume render loop
         giftAnimState = 'idle';
+        giftEntryProgress = 0;
         giftStateElapsed = 0;
         giftHoverBoost = 0;
         if (giftBurstGeo) resetGiftBurstParticles();
         startGiftLoop();
 
+        requestAnimationFrame(() => {
+          giftStage.style.opacity = '1';
+        });
         isUnwrapping = false;
       }, 420);
     });
