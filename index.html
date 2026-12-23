@@ -3,152 +3,488 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>God Jul Mamma! 🎄 Din Digitala Julklapp</title>
+  <title>God Jul, Mamma! 🎄 Veolumi LED-mask</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
+    :root {
+      --led-accent: #ff2e63;
+      --led-glow: rgba(255, 46, 99, 0.28);
+      --led-soft: rgba(255, 46, 99, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #1f0a12 0%, #0d070a 100%);
-      color: #fdf8f9;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050308;
+      color: #f8f4f6;
       overflow-x: hidden;
+      min-height: 100vh;
     }
-    .serif { font-family: 'Playfair Display', serif; }
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(1.5deg); }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
     }
-    .gift-float { animation: float 3.5s ease-in-out infinite; }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 214, 224, 0.15);
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
     }
-    .snow {
+
+    /* Dynamic ambient nebula driven by active LED wavelength */
+    #ambient-glow {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60% 50% at 50% 42%, var(--led-glow) 0%, transparent 70%),
+        radial-gradient(45% 40% at 15% 15%, rgba(212, 163, 135, 0.10) 0%, transparent 65%),
+        radial-gradient(50% 45% at 85% 80%, var(--led-soft) 0%, transparent 70%),
+        linear-gradient(180deg, #07040c 0%, #050308 55%, #09050e 100%);
+      transition: background 0.85s ease;
+    }
+
+    #noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
     }
+
+    .glass-surface {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 232, 238, 0.14);
+      box-shadow:
+        0 20px 60px -20px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 230, 236, 0.14);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 230, 236, 0.32);
+    }
+
+    .glass-pill.active {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--led-accent);
+      box-shadow: 0 0 22px -6px var(--led-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .hud-callout {
+      background: linear-gradient(160deg, rgba(16, 10, 22, 0.62), rgba(10, 6, 14, 0.38));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 225, 232, 0.11);
+      transition: border-color 0.45s ease, transform 0.35s ease;
+    }
+
+    .hud-callout:hover {
+      border-color: var(--led-accent);
+      transform: translateY(-2px);
+    }
+
+    /* Gift intro floating + parallax sheen */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+      50% { transform: translateY(-12px) rotate(1.2deg); }
+    }
+    .gift-float {
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50% { transform: scale(1.06); opacity: 0.8; }
+    }
+    .pulse-halo {
+      animation: pulseRing 3.6s ease-in-out infinite;
+    }
+
+    #gift-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, opacity 0.6s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #gift-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 218, 198, 0.15), transparent 60%);
+    }
+
     #canvas-container {
       width: 100%;
-      height: 380px;
+      height: 440px;
       cursor: grab;
       touch-action: none;
+      position: relative;
+    }
+    @media (min-width: 1024px) {
+      #canvas-container { height: 560px; }
     }
     #canvas-container:active { cursor: grabbing; }
+    #canvas-container canvas { display: block; outline: none; }
+
+    .led-btn {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .led-btn:hover {
+      background: rgba(255, 255, 255, 0.085);
+      transform: translateY(-2px);
+    }
+    .led-btn.active {
+      border-color: var(--btn-color, #ff2e63);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+      box-shadow: 0 0 26px -8px var(--btn-color, #ff2e63), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .led-dot {
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+    .led-btn.active .led-dot {
+      transform: scale(1.18);
+      box-shadow: 0 0 14px var(--btn-color, #ff2e63);
+    }
+
+    .stage-hidden {
+      display: none !important;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
-  <canvas id="snow-canvas" class="snow"></canvas>
+<body class="relative">
+  <div id="ambient-glow"></div>
+  <div id="noise-overlay"></div>
+  <canvas id="snow-canvas"></canvas>
 
-  <div id="gift-stage" class="relative z-10 max-w-md w-full text-center py-10 px-6 glass-card rounded-3xl shadow-2xl transition-all duration-700">
-    <div class="inline-block px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-semibold tracking-wider uppercase mb-4">
-      🎄 En speciell julklapp till dig 🎄
+  <!-- ==================== STAGE 1: GIFT UNBOXING ==================== -->
+  <main id="gift-stage" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10">
+    <div id="gift-card" class="glass-surface rounded-[2rem] max-w-md w-full px-8 py-11 sm:px-10 sm:py-12 text-center">
+      <div id="gift-sheen"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-200/25 bg-amber-200/10 text-amber-100/90 font-mono-tech text-[10px] tracking-[0.2em] uppercase mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-200"></span>
+          GOD JUL • 2026
+        </div>
+
+        <h1 class="font-editorial text-5xl sm:text-[3.5rem] leading-[0.98] font-semibold tracking-tight text-white mb-4">
+          God Jul, <span class="italic font-medium text-rose-200">Mamma.</span>
+        </h1>
+
+        <p class="text-sm text-rose-100/75 leading-relaxed max-w-xs mx-auto mb-9">
+          Din riktiga julklapp är fortfarande på väg med posten — men jag ville att du skulle få öppna och utforska den redan idag.
+        </p>
+
+        <button type="button" id="unwrap-btn" class="group relative mx-auto block focus:outline-none">
+          <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+            <div class="pulse-halo absolute inset-4 rounded-full bg-gradient-to-tr from-rose-500/35 via-amber-200/25 to-rose-300/30 blur-2xl"></div>
+
+            <svg viewBox="0 0 220 220" class="gift-float w-44 h-44 drop-shadow-[0_24px_35px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:scale-105" aria-hidden="true">
+              <defs>
+                <linearGradient id="boxBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#9f1239" />
+                  <stop offset="55%" stop-color="#be123c" />
+                  <stop offset="100%" stop-color="#6b0f2c" />
+                </linearGradient>
+                <linearGradient id="boxLid" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e11d48" />
+                  <stop offset="100%" stop-color="#9f1239" />
+                </linearGradient>
+                <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef3c7" />
+                  <stop offset="45%" stop-color="#e6b89c" />
+                  <stop offset="100%" stop-color="#b98365" />
+                </linearGradient>
+                <linearGradient id="goldHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Base Box -->
+              <rect x="42" y="88" width="136" height="96" rx="14" fill="url(#boxBody)" />
+              <rect x="42" y="88" width="136" height="14" fill="#4c0519" opacity="0.45" />
+              <!-- Vertical Ribbon -->
+              <rect x="98" y="88" width="24" height="96" fill="url(#goldRibbon)" />
+              <!-- Lid -->
+              <rect x="33" y="64" width="154" height="30" rx="9" fill="url(#boxLid)" />
+              <rect x="33" y="64" width="154" height="12" rx="6" fill="url(#goldHighlight)" />
+              <rect x="98" y="64" width="24" height="30" fill="url(#goldRibbon)" />
+              <!-- Sculpted Bow -->
+              <path d="M110 66 C86 24, 48 44, 96 66 Z" fill="url(#goldRibbon)" />
+              <path d="M110 66 C134 24, 172 44, 124 66 Z" fill="url(#goldRibbon)" />
+              <path d="M110 64 C94 38, 70 46, 98 64 Z" fill="#fef9e7" opacity="0.45" />
+              <path d="M110 64 C126 38, 150 46, 122 64 Z" fill="#fef9e7" opacity="0.45" />
+              <circle cx="110" cy="64" r="10.5" fill="url(#goldRibbon)" stroke="#fff7ed" stroke-opacity="0.5" stroke-width="1.2" />
+              <!-- Tiny sparkles -->
+              <circle cx="54" cy="48" r="2" fill="#fde68a" opacity="0.85" />
+              <circle cx="170" cy="42" r="1.6" fill="#fbcfe8" opacity="0.8" />
+              <circle cx="178" cy="128" r="2.2" fill="#fef3c7" opacity="0.65" />
+            </svg>
+          </div>
+
+          <span class="mt-4 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_38px_-10px_rgba(255,220,210,0.45)] transition-all duration-300 group-hover:scale-[1.03] group-hover:bg-rose-50">
+            Öppna din julklapp
+            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+
+        <p class="mt-6 font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/40 uppercase">
+          Interaktiv 3D-visning
+        </p>
+      </div>
     </div>
-    <h1 class="serif text-3xl sm:text-4xl font-bold text-white mb-3">God Jul, Mamma! ❤️</h1>
-    <p class="text-rose-100/80 text-sm sm:text-base mb-8 leading-relaxed">
-      Din riktiga julklapp är fortfarande på väg med posten, men jag ville att du skulle få öppna den redan idag!
-    </p>
-    <button type="button" id="unwrap-btn" class="group relative mx-auto block focus:outline-none">
-      <div class="gift-float w-48 h-48 mx-auto relative flex items-center justify-center">
-        <div class="absolute inset-4 bg-rose-500/30 blur-2xl rounded-full group-hover:bg-amber-400/40 transition-all duration-500"></div>
-        <svg viewBox="0 0 200 200" class="w-44 h-44 drop-shadow-2xl transform group-hover:scale-105 transition-transform duration-300" aria-hidden="true">
-          <rect x="35" y="75" width="130" height="100" rx="12" fill="#be123c" />
-          <rect x="88" y="75" width="24" height="100" fill="#fde68a" />
-          <rect x="28" y="55" width="144" height="26" rx="8" fill="#e11d48" />
-          <rect x="88" y="55" width="24" height="26" fill="#fcd34d" />
-          <path d="M100 55 C75 20, 45 45, 88 55 Z" fill="#fde68a" />
-          <path d="M100 55 C125 20, 155 45, 112 55 Z" fill="#fde68a" />
-          <circle cx="100" cy="53" r="9" fill="#f59e0b" />
-        </svg>
-      </div>
-      <span class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-sm shadow-lg">
-        🎁 Tryck för att öppna paketet
-      </span>
-    </button>
-  </div>
+  </main>
 
-  <div id="reveal-stage" class="hidden relative z-10 max-w-4xl w-full my-6 space-y-6 opacity-0 transition-opacity duration-1000">
-    <div class="glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-semibold mb-3">
-        ✨ Julklappsöverraskning • 7 LED-ljuslägen ✨
+  <!-- ==================== STAGE 2: 3D PRODUCT REVEAL ==================== -->
+  <section id="reveal-stage" class="stage-hidden opacity-0 transition-opacity duration-1000 relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Top Editorial Navigation Bar -->
+    <header class="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full" id="header-dot" style="background: var(--led-accent); box-shadow: 0 0 12px var(--led-accent);"></span>
+        <span class="font-mono-tech text-[11px] tracking-[0.2em] uppercase text-white/85">Veolumi Pro</span>
       </div>
-      <h1 class="serif text-3xl sm:text-4xl font-bold text-white mb-2">Veolumi LED-ljusterapimask</h1>
-      <p class="text-rose-100/85 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-        God Jul älskade mamma! Hoppas du kommer älska den här när den landar i brevlådan. Tills dess kan du snurra på den i 3D och testa alla 7 ljuslägen här nedanför! ❤️
+      <div class="hidden sm:flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.16em] uppercase text-rose-100/55">
+        <span>God Jul, Mamma</span>
+        <span class="text-white/25">/</span>
+        <span>3D Studio</span>
+      </div>
+      <button type="button" id="replay-btn" class="glass-pill px-3.5 py-1.5 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Stäng paket
+      </button>
+    </header>
+
+    <!-- Editorial Title -->
+    <div class="text-center pt-7 pb-3 sm:pt-9 sm:pb-4 max-w-2xl mx-auto">
+      <p class="font-mono-tech text-[10px] tracking-[0.24em] uppercase text-amber-200/80 mb-2">
+        Din Julklapp i 3D
+      </p>
+      <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[4.25rem] leading-[0.96] font-semibold tracking-tight text-white">
+        Veolumi <span class="italic font-medium text-rose-100">LED Face Mask</span>
+      </h1>
+      <p class="mt-3 text-sm sm:text-[15px] text-rose-100/70 leading-relaxed max-w-lg mx-auto">
+        Snurra på masken i 360°, kika in på alla 129 LED-dioder på insidan och testa de 7 ljuslägena medan paketet är på väg.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
-        <div class="flex items-center justify-between text-xs text-rose-200/70 px-2">
-          <span>👆 Dra för att rotera 360°</span>
-          <span id="current-mode-badge" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 font-semibold">Rött ljus (630 nm)</span>
+    <!-- Hero 3D Stage + Floating HUD Callouts -->
+    <div class="relative mt-2 mb-5">
+      <!-- Desktop HUD Callout: Top Left -->
+      <div class="hud-callout hidden lg:block absolute left-0 top-12 z-20 w-56 rounded-2xl p-4">
+        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+          <span>[ OPT_01 ]</span>
+          <span id="hud-nm" class="text-white font-medium">630 nm</span>
         </div>
-
-        <div id="canvas-container" class="my-1"></div>
-
-        <div>
-          <p class="text-xs text-center text-rose-100/70 mb-2.5 font-medium">Testa maskens 7 LED-ljuslägen:</p>
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="led-buttons">
-            <button type="button" data-color="#ff2a55" data-label="Rött ljus (630 nm)" data-effect="Stödjer kollagen & hudens fasthet" class="led-btn ring-2 ring-white bg-rose-500/30 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#ff2a55] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Röd</span>
-            </button>
-            <button type="button" data-color="#e11d48" data-label="Nära Infraröd (849 nm)" data-effect="Djup hudreparation & cirkulation" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#991b1b] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Infraröd</span>
-            </button>
-            <button type="button" data-color="#facc15" data-label="Gult ljus (590 nm)" data-effect="Ger lyster & jämnare hudton" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#facc15] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Gul</span>
-            </button>
-            <button type="button" data-color="#22c55e" data-label="Grönt ljus (550 nm)" data-effect="Lugnar rodnad & balanserar huden" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#22c55e] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Grön</span>
-            </button>
-            <button type="button" data-color="#06b6d4" data-label="Cyan ljus (490 nm)" data-effect="Fräschar upp & lugnar känslig hud" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#06b6d4] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Cyan</span>
-            </button>
-            <button type="button" data-color="#3b82f6" data-label="Blått ljus (460 nm)" data-effect="Motverkar orenheter & talgobalans" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
-              <span class="w-4 h-4 rounded-full bg-[#3b82f6] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Blå</span>
-            </button>
-            <button type="button" data-color="#a855f7" data-label="Violett ljus (420 nm)" data-effect="Stärker hudbarriären & helhet" class="led-btn bg-white/5 p-2 rounded-xl text-center transition col-span-2 sm:col-span-1">
-              <span class="w-4 h-4 rounded-full bg-[#a855f7] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Violett</span>
-            </button>
-          </div>
-          <p id="mode-description" class="text-center text-xs text-amber-200/90 mt-2.5 font-medium">✨ Effekt: Stödjer kollagen & hudens fasthet</p>
-        </div>
+        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">7 Våglängder</h3>
+        <p id="hud-effect" class="text-[11px] text-rose-100/65 leading-relaxed">
+          Rött ljus stödjer kollagen & hudens fasthet.
+        </p>
       </div>
 
-      <div class="lg:col-span-5 space-y-6">
-        <div class="glass-card rounded-3xl p-6 space-y-4">
-          <h2 class="font-bold text-base text-white">Höjdpunkter</h2>
-          <ul class="space-y-2 text-xs text-rose-50/90">
-            <li><span class="text-emerald-400 font-bold">✓</span> 7 ljuslägen för olika hudbehov</li>
-            <li><span class="text-emerald-400 font-bold">✓</span> 129 LED-lampor för ansiktet och mjuk silikonpassform</li>
-            <li><span class="text-emerald-400 font-bold">✓</span> Smidig hemmabehandling på cirka 10 minuter per gång</li>
-          </ul>
-          <p class="text-[11px] text-rose-200/60 pt-2 border-t border-white/10">
-            Tips: För bästa komfort, använd skydd eller blunda under sessionen och följ bruksanvisningen när masken kommer fram.
-          </p>
+      <!-- Desktop HUD Callout: Bottom Left -->
+      <div class="hud-callout hidden lg:block absolute left-0 bottom-16 z-20 w-56 rounded-2xl p-4">
+        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+          <span>[ LED_02 ]</span>
+          <span class="text-white font-medium">129 st</span>
         </div>
+        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">Inre Diodmatris</h3>
+        <p class="text-[11px] text-rose-100/65 leading-relaxed">
+          Medicinska LED-lampor monterade i den mjuka insidan. Tryck på “Insidan” nedan!
+        </p>
+      </div>
+
+      <!-- Desktop HUD Callout: Top Right -->
+      <div class="hud-callout hidden lg:block absolute right-0 top-12 z-20 w-56 rounded-2xl p-4">
+        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+          <span>[ PWR_03 ]</span>
+          <span class="text-white font-medium">35 mW/cm²</span>
+        </div>
+        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">10 Minuter / Dag</h3>
+        <p class="text-[11px] text-rose-100/65 leading-relaxed">
+          Jämn ljusstyrka för en avkopplande hemmabehandling utan krångel.
+        </p>
+      </div>
+
+      <!-- Desktop HUD Callout: Bottom Right -->
+      <div class="hud-callout hidden lg:block absolute right-0 bottom-16 z-20 w-56 rounded-2xl p-4">
+        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+          <span>[ MAT_04 ]</span>
+          <span class="text-white font-medium">2-lagers</span>
+        </div>
+        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">Dubbelt Silikon</h3>
+        <p class="text-[11px] text-rose-100/65 leading-relaxed">
+          Pärlvit utsida med roséguld-mönster & rosa, hudvänlig insida med dubbla band.
+        </p>
+      </div>
+
+      <!-- 3D Canvas Viewport -->
+      <div id="canvas-container" class="mx-auto"></div>
+
+      <!-- Subtle Drag Hint -->
+      <div class="pointer-events-none flex items-center justify-center gap-2 font-mono-tech text-[10px] tracking-[0.16em] uppercase text-rose-100/45 -mt-3 mb-4">
+        <span>Dra för att rotera</span>
+        <span>•</span>
+        <span>Scrolla / nyp för zoom</span>
       </div>
     </div>
-  </div>
+
+    <!-- Camera Presets & View Controls -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+      <button type="button" data-cam="threequarter" class="cam-btn glass-pill active px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        3/4-Vy
+      </button>
+      <button type="button" data-cam="front" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Framifrån
+      </button>
+      <button type="button" data-cam="back" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Insidan · 129 LED
+      </button>
+      <button type="button" data-cam="side" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Sida & Band
+      </button>
+      <span class="hidden sm:inline-block w-px h-5 bg-white/15 mx-1"></span>
+      <button type="button" id="xray-btn" class="glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Lys igenom
+      </button>
+      <button type="button" id="spin-btn" class="glass-pill active px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+        Auto-rotation: På
+      </button>
+    </div>
+
+    <!-- Interactive 7-Wavelength Dock -->
+    <div class="glass-surface rounded-3xl p-4 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-1">
+        <div class="flex items-center gap-2.5">
+          <span id="active-nm-pill" class="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white">
+            630 nm
+          </span>
+          <h2 id="active-mode-title" class="text-sm sm:text-base font-semibold text-white">Rött ljus</h2>
+        </div>
+        <p id="active-mode-effect" class="text-xs sm:text-[13px] text-amber-100/85">
+          Stödjer kollagenproduktion & hudens fasthet
+        </p>
+      </div>
+
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="led-buttons">
+        <button type="button" style="--btn-color:#ff2e63" data-color="#ff2e63" data-glow="rgba(255,46,99,0.32)" data-soft="rgba(255,46,99,0.12)" data-nm="630 nm" data-label="Rött ljus" data-effect="Stödjer kollagenproduktion & hudens fasthet" class="led-btn active rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#ff2e63] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Röd</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">630</span>
+        </button>
+
+        <button type="button" style="--btn-color:#dc2626" data-color="#d92646" data-glow="rgba(220,38,38,0.28)" data-soft="rgba(185,28,28,0.14)" data-nm="849 nm" data-label="Nära Infraröd" data-effect="Djup hudreparation & cirkulation (osynligt ljus — visas i djuprött)" class="led-btn rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#991b1b] border border-red-400/50 block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Infraröd</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">849</span>
+        </button>
+
+        <button type="button" style="--btn-color:#facc15" data-color="#facc15" data-glow="rgba(250,204,21,0.24)" data-soft="rgba(234,179,8,0.10)" data-nm="590 nm" data-label="Gult ljus" data-effect="Ljusar upp pigmentering & ger strålande lyster" class="led-btn rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#facc15] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Gul</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">590</span>
+        </button>
+
+        <button type="button" style="--btn-color:#22c55e" data-color="#22c55e" data-glow="rgba(34,197,94,0.25)" data-soft="rgba(22,163,74,0.10)" data-nm="550 nm" data-label="Grönt ljus" data-effect="Lugnar huden, dämpar rodnad & jämnar ut hudtonen" class="led-btn rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#22c55e] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Grön</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">550</span>
+        </button>
+
+        <button type="button" style="--btn-color:#06b6d4" data-color="#06b6d4" data-glow="rgba(6,182,212,0.26)" data-soft="rgba(8,145,178,0.12)" data-nm="490 nm" data-label="Cyan ljus" data-effect="Renar & lugnar känsliga eller irriterade hudområden" class="led-btn rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#06b6d4] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Cyan</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">490</span>
+        </button>
+
+        <button type="button" style="--btn-color:#3b82f6" data-color="#3b82f6" data-glow="rgba(59,130,246,0.28)" data-soft="rgba(37,99,235,0.13)" data-nm="460 nm" data-label="Blått ljus" data-effect="Motverkar orenheter & balanserar talgproduktionen" class="led-btn rounded-2xl p-2.5 text-center">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#3b82f6] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Blå</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">460</span>
+        </button>
+
+        <button type="button" style="--btn-color:#a855f7" data-color="#a855f7" data-glow="rgba(168,85,247,0.30)" data-soft="rgba(147,51,234,0.13)" data-nm="420 nm" data-label="Violett ljus" data-effect="Stärker hudbarriären & främjar hudens helhetshälsa" class="led-btn rounded-2xl p-2.5 text-center col-span-2 sm:col-span-1">
+          <span class="led-dot w-4 h-4 rounded-full bg-[#a855f7] block mx-auto mb-1.5"></span>
+          <span class="text-[11px] font-semibold text-white block leading-tight">Violett</span>
+          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">420</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Spec Cards (mirroring desktop HUD callouts) -->
+    <div class="grid grid-cols-2 gap-3 mt-4 lg:hidden">
+      <div class="hud-callout rounded-2xl p-3.5">
+        <span class="font-mono-tech text-[9px] tracking-[0.16em] text-rose-100/45">[ LED_02 ]</span>
+        <p class="text-sm font-semibold text-white mt-0.5">129 dioder</p>
+        <p class="text-[11px] text-rose-100/60 mt-0.5">Inbyggda på insidan</p>
+      </div>
+      <div class="hud-callout rounded-2xl p-3.5">
+        <span class="font-mono-tech text-[9px] tracking-[0.16em] text-rose-100/45">[ PWR_03 ]</span>
+        <p class="text-sm font-semibold text-white mt-0.5">35 mW/cm²</p>
+        <p class="text-[11px] text-rose-100/60 mt-0.5">Ca 10 min / dag</p>
+      </div>
+    </div>
+
+    <!-- Personal Christmas Note -->
+    <footer class="mt-5 mb-4 glass-surface rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <p class="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-amber-200/75 mb-1.5">En hälsning till dig</p>
+        <p class="font-editorial text-2xl sm:text-[1.7rem] text-white leading-snug">
+          “Hoppas den här ger dig en riktigt skön paus i vardagen. <span class="italic text-rose-200">God Jul, älskade mamma!</span>”
+        </p>
+      </div>
+      <p class="text-[11px] text-rose-100/50 md:max-w-[240px] leading-relaxed md:text-right">
+        Tips: Blunda eller använd ögonskydd under sessionen och ladda inte kontrollenheten medan masken används.
+      </p>
+    </footer>
+  </section>
 
   <script>
+    // =========================================================================
+    // 1. AMBIENT STARDUST & SOFT SNOWFALL (FOREGROUND 2D CANVAS)
+    // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const sCtx = snowCanvas.getContext('2d');
-    let flakes = [];
+    const flakes = [];
 
     function resizeSnow() {
       snowCanvas.width = window.innerWidth;
@@ -157,253 +493,892 @@
     window.addEventListener('resize', resizeSnow);
     resizeSnow();
 
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 72; i++) {
       flakes.push({
         x: Math.random() * snowCanvas.width,
         y: Math.random() * snowCanvas.height,
-        r: Math.random() * 2.5 + 1,
-        d: Math.random() * 1 + 0.4
+        r: Math.random() * 1.9 + 0.6,
+        vy: Math.random() * 0.65 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.45 + 0.15
       });
     }
 
     function drawSnow() {
       sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      sCtx.fillStyle = 'rgba(255, 240, 245, 0.55)';
-      sCtx.beginPath();
+      const t = performance.now() * 0.0005;
       for (const f of flakes) {
-        sCtx.moveTo(f.x, f.y);
-        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.d;
-        f.x += Math.sin(f.y * 0.01) * 0.4;
-        if (f.y > snowCanvas.height) {
-          f.y = -5;
+        f.y += f.vy;
+        f.x += Math.sin(t + f.phase) * 0.25;
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
           f.x = Math.random() * snowCanvas.width;
         }
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 2.5 + f.phase);
+        sCtx.fillStyle = `rgba(255, 238, 242, ${(f.alpha * twinkle).toFixed(3)})`;
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fill();
       }
-      sCtx.fill();
       requestAnimationFrame(drawSnow);
     }
     drawSnow();
 
-    let scene, camera, renderer, maskGroup, innerGlowLight, innerGlowMat;
-    let isDragging = false, prevX = 0, prevY = 0;
+    // Interactive 3D parallax sheen on the Gift Card
+    const giftCard = document.getElementById('gift-card');
+    giftCard.addEventListener('pointermove', (e) => {
+      const rect = giftCard.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      giftCard.style.setProperty('--mx', `${px * 100}%`);
+      giftCard.style.setProperty('--my', `${py * 100}%`);
+      const rx = (0.5 - py) * 9;
+      const ry = (px - 0.5) * 11;
+      giftCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    giftCard.addEventListener('pointerleave', () => {
+      giftCard.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+
+    // =========================================================================
+    // 2. THREE.JS HIGH-PRECISION VEOLUMI LED FACE MASK
+    // =========================================================================
+    let scene, camera, renderer, maskGroup, particleCloud, particleMat;
+    let outerMat, innerMat, eyeGasketMat, ledMat, ledInstanced, innerLight, rimLight;
+    let glowSprites = [];
     let isInitialized3D = false;
+    let isDragging = false;
+    let autoSpin = true;
+    let isXray = false;
+    let prevX = 0, prevY = 0;
 
-    function unwrapGift() {
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+    // Camera spherical controls (smoothly damped)
+    let yaw = -0.44, pitch = 0.05, dist = 4.55;
+    let targetYaw = -0.44, targetPitch = 0.05, targetDist = 4.55;
+    let currentLedColor = '#ff2e63';
+
+    function cubicBezier(p0, p1, p2, p3, n) {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / n;
+        const it = 1 - t;
+        const x = it * it * it * p0[0] + 3 * it * it * t * p1[0] + 3 * it * t * t * p2[0] + t * t * t * p3[0];
+        const y = it * it * it * p0[1] + 3 * it * it * t * p1[1] + 3 * it * t * t * p2[1] + t * t * t * p3[1];
+        out.push([x, y]);
       }
-      const giftStage = document.getElementById('gift-stage');
-      const revealStage = document.getElementById('reveal-stage');
-      giftStage.style.opacity = '0';
-      giftStage.style.transform = 'scale(0.9)';
-      setTimeout(() => {
-        giftStage.classList.add('hidden');
-        revealStage.classList.remove('hidden');
-        init3DMask();
-        requestAnimationFrame(() => {
-          revealStage.style.opacity = '1';
-        });
-      }, 500);
+      return out;
     }
 
-    function createVeolumiTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fcf7f5';
-      ctx.fillRect(0, 0, 1024, 1024);
+    function signedArea(poly) {
+      let a = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i];
+        const q = poly[(i + 1) % poly.length];
+        a += p[0] * q[1] - q[0] * p[1];
+      }
+      return a * 0.5;
+    }
 
-      const size = 56;
-      const h = size * Math.sqrt(3);
-      for (let row = -1; row < 20; row++) {
-        for (let col = -1; col < 20; col++) {
-          const cx = col * size * 1.5;
-          const cy = row * h + (col % 2 === 0 ? 0 : h / 2);
-          ctx.strokeStyle = 'rgba(212, 163, 135, 0.55)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const angle = (Math.PI / 3) * i;
-            const px = cx + size * Math.cos(angle);
-            const py = cy + size * Math.sin(angle);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+    function pointInPoly(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        const hit = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi;
+        if (hit) inside = !inside;
+      }
+      return inside;
+    }
+
+    function scalePoly(poly, factor) {
+      let cx = 0, cy = 0;
+      for (const p of poly) { cx += p[0]; cy += p[1]; }
+      cx /= poly.length; cy /= poly.length;
+      return poly.map((p) => [cx + (p[0] - cx) * factor, cy + (p[1] - cy) * factor]);
+    }
+
+    // Exact Veolumi outer silhouette (forehead dome, upper temple wing, cheek dip, lower jaw wing, broad chin)
+    function getOuterContour() {
+      const right = [
+        ...cubicBezier([0.0, 1.24], [0.50, 1.24], [0.94, 1.12], [1.06, 0.72], 14),
+        ...cubicBezier([1.06, 0.72], [1.09, 0.62], [1.16, 0.56], [1.18, 0.44], 8),
+        ...cubicBezier([1.18, 0.44], [1.18, 0.32], [1.10, 0.25], [1.08, 0.14], 8),
+        ...cubicBezier([1.08, 0.14], [1.06, -0.10], [1.10, -0.34], [1.12, -0.56], 10),
+        ...cubicBezier([1.12, -0.56], [1.12, -0.76], [0.98, -0.78], [0.86, -0.68], 8),
+        ...cubicBezier([0.86, -0.68], [0.72, -0.58], [0.64, -0.96], [0.38, -1.08], 10),
+        ...cubicBezier([0.38, -1.08], [0.22, -1.15], [0.09, -1.17], [0.0, -1.17], 6),
+        [0.0, -1.17]
+      ];
+      const left = [];
+      for (let i = right.length - 2; i >= 1; i--) {
+        left.push([-right[i][0], right[i][1]]);
+      }
+      const poly = [...right, ...left];
+      return signedArea(poly) < 0 ? poly.reverse() : poly; // CCW
+    }
+
+    // Smooth almond eye openings (zero sharp pinch)
+    function getEyeContour(side) {
+      let poly = [
+        ...cubicBezier([0.18, 0.26], [0.26, 0.46], [0.56, 0.48], [0.70, 0.33], 12),
+        ...cubicBezier([0.70, 0.33], [0.66, 0.20], [0.50, 0.15], [0.34, 0.16], 10),
+        ...cubicBezier([0.34, 0.16], [0.22, 0.17], [0.16, 0.21], [0.18, 0.26], 6)
+      ].map((p) => [p[0] * side, p[1]]);
+      // CW for holes
+      return signedArea(poly) > 0 ? poly.reverse() : poly;
+    }
+
+    // Smooth rounded wide lip/mouth cutout
+    function getMouthContour() {
+      let poly = [
+        ...cubicBezier([-0.34, -0.51], [-0.25, -0.42], [-0.10, -0.40], [0.0, -0.42], 8),
+        ...cubicBezier([0.0, -0.42], [0.10, -0.40], [0.25, -0.42], [0.34, -0.51], 8),
+        ...cubicBezier([0.34, -0.51], [0.30, -0.68], [0.16, -0.74], [0.0, -0.74], 8),
+        ...cubicBezier([0.0, -0.74], [-0.16, -0.74], [-0.30, -0.68], [-0.34, -0.51], 8)
+      ];
+      return signedArea(poly) > 0 ? poly.reverse() : poly;
+    }
+
+    // Nose cutout sitting directly beneath the sculpted 3D nasal cover
+    function getNoseCutout() {
+      let poly = [
+        ...cubicBezier([-0.19, -0.22], [-0.19, 0.01], [-0.11, 0.21], [0.0, 0.23], 8),
+        ...cubicBezier([0.0, 0.23], [0.11, 0.21], [0.19, 0.01], [0.19, -0.22], 8),
+        ...cubicBezier([0.19, -0.22], [0.16, -0.33], [-0.16, -0.33], [-0.19, -0.22], 8)
+      ];
+      return signedArea(poly) > 0 ? poly.reverse() : poly;
+    }
+
+    // Human-head cylindrical wraparound + forehead/chin dome + subtle cheekbones
+    function deformFace(x, y, zOffset = 0) {
+      const rBase = 1.04 - 0.10 * Math.pow(Math.max(0, -y), 1.6);
+      const theta = (x / 1.18) * 1.18;
+      const wx = Math.sin(theta) * rBase * 1.02;
+      let wz = (Math.cos(theta) - 1.0) * 0.92;
+
+      if (y > 0.45) {
+        const t = (y - 0.45) / 0.79;
+        wz -= t * t * 0.18;
+      } else if (y < -0.55) {
+        const t = (-0.55 - y) / 0.62;
+        wz -= Math.pow(t, 1.8) * 0.16;
+      }
+
+      const cheek = Math.pow((Math.abs(x) - 0.52) / 0.35, 2) + Math.pow((y + 0.08) / 0.32, 2);
+      wz += Math.exp(-cheek) * 0.055;
+
+      const brow = Math.pow((y - 0.52) / 0.14, 2) + Math.pow(x / 0.78, 2);
+      wz += Math.exp(-brow) * 0.035;
+
+      const nx = Math.sin(theta);
+      const nz = Math.cos(theta);
+      return new THREE.Vector3(wx + nx * zOffset, y, wz + nz * zOffset);
+    }
+
+    // Watertight red-green indexed midpoint subdivision (zero T-junction cracks)
+    function subdivideIndexed(verts, faces, maxEdge = 0.14, passes = 3) {
+      const vList = verts.map((p) => [p[0], p[1]]);
+      let fList = faces.map((f) => [f[0], f[1], f[2]]);
+      const thr2 = maxEdge * maxEdge;
+
+      for (let pass = 0; pass < passes; pass++) {
+        const splitSet = new Set();
+        const edgeKey = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
+
+        for (let i = 0; i < fList.length; i++) {
+          const [a, b, c] = fList[i];
+          const pairs = [[a, b], [b, c], [c, a]];
+          for (const [u, v] of pairs) {
+            const dx = vList[u][0] - vList[v][0];
+            const dy = vList[u][1] - vList[v][1];
+            if (dx * dx + dy * dy > thr2) splitSet.add(edgeKey(u, v));
           }
-          ctx.closePath();
-          ctx.stroke();
         }
-      }
+        if (splitSet.size === 0) break;
 
-      ctx.fillStyle = '#b98365';
-      ctx.font = 'bold 34px sans-serif';
+        const midCache = new Map();
+        const getMid = (u, v) => {
+          const key = edgeKey(u, v);
+          if (midCache.has(key)) return midCache.get(key);
+          const idx = vList.length;
+          vList.push([(vList[u][0] + vList[v][0]) * 0.5, (vList[u][1] + vList[v][1]) * 0.5]);
+          midCache.set(key, idx);
+          return idx;
+        };
+
+        const nextFaces = [];
+        for (let i = 0; i < fList.length; i++) {
+          let [a, b, c] = fList[i];
+          const sab = splitSet.has(edgeKey(a, b));
+          const sbc = splitSet.has(edgeKey(b, c));
+          const sca = splitSet.has(edgeKey(c, a));
+          const cnt = (sab ? 1 : 0) + (sbc ? 1 : 0) + (sca ? 1 : 0);
+
+          if (cnt === 0) {
+            nextFaces.push([a, b, c]);
+          } else if (cnt === 3) {
+            const mab = getMid(a, b);
+            const mbc = getMid(b, c);
+            const mca = getMid(c, a);
+            nextFaces.push([a, mab, mca], [mab, b, mbc], [mca, mbc, c], [mab, mbc, mca]);
+          } else if (cnt === 2) {
+            if (!sab) { const t = a; a = c; c = b; b = t; }
+            else if (!sca) { const t = a; a = b; b = c; c = t; }
+            const mab = getMid(a, b);
+            const mca = getMid(c, a);
+            nextFaces.push([a, mab, mca], [mab, b, c], [mab, c, mca]);
+          } else {
+            if (sbc) { const t = a; a = b; b = c; c = t; }
+            else if (sca) { const t = a; a = c; c = b; b = t; }
+            const mab = getMid(a, b);
+            nextFaces.push([a, mab, c], [mab, b, c]);
+          }
+        }
+        fList = nextFaces;
+      }
+      return { verts: vList, faces: fList };
+    }
+
+    // Generate authentic Veolumi isometric Y-cube pattern + rose-gold logo + roughness/bump maps
+    function createVeolumiTextures() {
+      const size = 2048;
+
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size; colorCanvas.height = size;
+      const ctx = colorCanvas.getContext('2d');
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = size; roughCanvas.height = size;
+      const rCtx = roughCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size; bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+
+      // Base warm pearlescent white porcelain
+      const grad = ctx.createRadialGradient(size * 0.5, size * 0.35, 120, size * 0.5, size * 0.5, size * 0.72);
+      grad.addColorStop(0, '#fdfbfa');
+      grad.addColorStop(0.65, '#f8f3f0');
+      grad.addColorStop(1, '#ede3de');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      rCtx.fillStyle = '#5c5c5c'; // ~0.36 soft pearlescent silicone roughness
+      rCtx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+
+      // Isometric hexagonal Y-cube lattice (matching veolumimask.jfif)
+      const hexR = 96;
+      const hStep = hexR * Math.sqrt(3);
+      const drawCubeGrid = (targetCtx, strokeStyle, lineWidth, spokeAlpha) => {
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        for (let col = -1; col < 18; col++) {
+          for (let row = -1; row < 16; row++) {
+            const cx = col * hexR * 1.5;
+            const cy = row * hStep + (col % 2 === 0 ? 0 : hStep * 0.5);
+
+            targetCtx.strokeStyle = strokeStyle;
+            targetCtx.lineWidth = lineWidth;
+            targetCtx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const ang = (Math.PI / 3) * i;
+              const px = cx + hexR * Math.cos(ang);
+              const py = cy + hexR * Math.sin(ang);
+              if (i === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.closePath();
+            targetCtx.stroke();
+
+            // Internal isometric Y spokes to vertices 0, 2, 4
+            targetCtx.save();
+            targetCtx.globalAlpha *= spokeAlpha;
+            for (let i = 0; i < 6; i += 2) {
+              const ang = (Math.PI / 3) * i;
+              targetCtx.beginPath();
+              targetCtx.moveTo(cx, cy);
+              targetCtx.lineTo(cx + hexR * Math.cos(ang), cy + hexR * Math.sin(ang));
+              targetCtx.stroke();
+            }
+            targetCtx.restore();
+          }
+        }
+      };
+
+      drawCubeGrid(ctx, '#cfa082', 4.5, 0.92);
+      drawCubeGrid(rCtx, '#242424', 5.0, 1.0); // Rose-gold lines catch crisp sheen
+      drawCubeGrid(bCtx, '#9f9f9f', 4.5, 1.0); // Slight embossed line feel
+
+      // Subtle clean forehead glow zone behind VEOLUMI wordmark (so logo reads super cleanly)
+      const logoX = size * 0.5;
+      const logoY = ((1.25 - 0.80) / 2.5) * size;
+      const badgeGrad = ctx.createRadialGradient(logoX, logoY, 20, logoX, logoY, 280);
+      badgeGrad.addColorStop(0, 'rgba(252, 249, 247, 0.94)');
+      badgeGrad.addColorStop(0.55, 'rgba(252, 249, 247, 0.55)');
+      badgeGrad.addColorStop(1, 'rgba(252, 249, 247, 0)');
+      ctx.fillStyle = badgeGrad;
+      ctx.fillRect(logoX - 300, logoY - 120, 600, 240);
+
+      // Rose-gold VEOLUMI wordmark
+      ctx.fillStyle = '#c88d67';
       ctx.textAlign = 'center';
-      ctx.fillText('VEOLUMI', 512, 165);
-      ctx.fillRect(435, 176, 154, 3);
-      return new THREE.CanvasTexture(canvas);
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 94px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText('VEOLUMI', logoX, logoY);
+      ctx.fillRect(logoX - 208, logoY + 54, 416, 7);
+
+      // Metallic mark on roughness & bump maps for logo too
+      rCtx.fillStyle = '#181818';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      rCtx.font = '600 94px "Plus Jakarta Sans", Arial, sans-serif';
+      rCtx.fillText('VEOLUMI', logoX, logoY);
+      rCtx.fillRect(logoX - 208, logoY + 54, 416, 7);
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      map.anisotropy = 8;
+      return { map, roughnessMap, bumpMap };
     }
 
-    function maskPoint(u, v) {
-      // u in [-1, 1] left-to-right, v in [-1, 1] bottom-to-top
-      const widthScale = 1.05 * (1 - 0.16 * Math.max(0, -v));
-      const x = u * widthScale;
-      const y = v * 1.25;
-
-      // Smooth cylindrical wrap around the face
-      const angle = u * 0.82;
-      let z = Math.cos(angle) * 0.65 - 0.65;
-
-      // Subtle nose bridge bump along center
-      const noseY = (y - 0.02) / 0.36;
-      const noseX = x / 0.14;
-      const noseProfile = Math.exp(-(noseX * noseX + noseY * noseY));
-      z += noseProfile * 0.18;
-
-      return new THREE.Vector3(x, y, z);
+    // Soft radial glow sprite texture for ambient optical bloom
+    function createGlowSpriteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 128);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.28, 'rgba(255,255,255,0.45)');
+      g.addColorStop(0.65, 'rgba(255,255,255,0.08)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
     }
 
-    function isInsideEyeOrMouth(u, v) {
-      // Left & right eye openings
-      const leftDx = (u + 0.42) / 0.22;
-      const leftDy = (v - 0.24) / 0.12;
-      if (leftDx * leftDx + leftDy * leftDy < 1) return true;
-
-      const rightDx = (u - 0.42) / 0.22;
-      const rightDy = (v - 0.24) / 0.12;
-      if (rightDx * rightDx + rightDy * rightDy < 1) return true;
-
-      // Small mouth opening
-      const mouthDx = u / 0.18;
-      const mouthDy = (v + 0.48) / 0.08;
-      if (mouthDx * mouthDx + mouthDy * mouthDy < 1) return true;
-
-      return false;
-    }
-
-    function buildCurvedMaskGeometry() {
-      const segU = 48;
-      const segV = 48;
+    // Build custom thick flat elastic ribbon strap wrapping cleanly around the back
+    function createFlatRibbonStrap(curve, segments, height, thickness) {
+      const pts = curve.getPoints(segments);
       const positions = [];
-      const uvs = [];
       const indices = [];
+      const up = new THREE.Vector3(0, 1, 0);
 
-      for (let iv = 0; iv <= segV; iv++) {
-        const v = (iv / segV) * 2 - 1;
-        for (let iu = 0; iu <= segU; iu++) {
-          const u = (iu / segU) * 2 - 1;
-          const p = maskPoint(u, v);
-          positions.push(p.x, p.y, p.z);
-          uvs.push((u + 1) * 0.5, (v + 1) * 0.5);
-        }
+      for (let i = 0; i <= segments; i++) {
+        const p = pts[i];
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(segments, i + 1)];
+        const tangent = new THREE.Vector3().subVectors(next, prev).normalize();
+        const radial = new THREE.Vector3().crossVectors(tangent, up).normalize();
+        // Cross-section rectangle centered at p: 4 corners
+        const h2 = height * 0.5;
+        const t2 = thickness * 0.5;
+        const c0 = new THREE.Vector3().copy(p).addScaledVector(up, h2).addScaledVector(radial, t2);
+        const c1 = new THREE.Vector3().copy(p).addScaledVector(up, h2).addScaledVector(radial, -t2);
+        const c2 = new THREE.Vector3().copy(p).addScaledVector(up, -h2).addScaledVector(radial, -t2);
+        const c3 = new THREE.Vector3().copy(p).addScaledVector(up, -h2).addScaledVector(radial, t2);
+        positions.push(
+          c0.x, c0.y, c0.z,
+          c1.x, c1.y, c1.z,
+          c2.x, c2.y, c2.z,
+          c3.x, c3.y, c3.z
+        );
       }
 
-      const rowStride = segU + 1;
-      for (let iv = 0; iv < segV; iv++) {
-        for (let iu = 0; iu < segU; iu++) {
-          const vCenter = ((iv + 0.5) / segV) * 2 - 1;
-          const uCenter = ((iu + 0.5) / segU) * 2 - 1;
-          if (isInsideEyeOrMouth(uCenter, vCenter)) continue;
-
-          const a = iv * rowStride + iu;
-          const b = a + 1;
-          const c = (iv + 1) * rowStride + iu;
-          const d = c + 1;
-
-          indices.push(a, b, d);
-          indices.push(a, d, c);
+      for (let i = 0; i < segments; i++) {
+        const base = i * 4;
+        const next = (i + 1) * 4;
+        for (let k = 0; k < 4; k++) {
+          const kn = (k + 1) % 4;
+          const a = base + k;
+          const b = next + k;
+          const c = next + kn;
+          const d = base + kn;
+          indices.push(a, b, c, a, c, d);
         }
       }
 
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       geo.setIndex(indices);
       geo.computeVertexNormals();
       return geo;
+    }
+
+    // Build sculpted 3D nasal bridge cover plate with side skirts curving cleanly into pink inner lining
+    function buildNoseAssembly(whiteMat, pinkMat) {
+      const noseGroup = new THREE.Group();
+      const segU = 18;
+      const segV = 18;
+      const pos = [];
+      const uvs = [];
+      const idx = [];
+
+      const nosePt = (uu, vv, extraOff = 0) => {
+        const halfW = 0.068 + 0.132 * Math.pow(1 - vv, 1.08);
+        const yy = -0.22 + vv * 0.48;
+        const xx = uu * halfW;
+        // Dome ridge projecting outward along nose bridge
+        const edgeFade = 1 - Math.pow(Math.abs(uu), 2.1);
+        const ridge = (0.045 + 0.225 * Math.pow(1 - vv, 0.85)) * (0.32 + 0.68 * edgeFade);
+        // Subtle tuck under tip edge
+        const tipTuck = vv < 0.11 ? (0.66 + 0.34 * (vv / 0.11)) : 1.0;
+        return deformFace(xx, yy, ridge * tipTuck + extraOff);
+      };
+
+      for (let j = 0; j <= segV; j++) {
+        const vv = j / segV;
+        for (let i = 0; i <= segU; i++) {
+          const uu = (i / segU) * 2 - 1;
+          const p = nosePt(uu, vv, 0.015);
+          pos.push(p.x, p.y, p.z);
+          const halfW = 0.068 + 0.132 * Math.pow(1 - vv, 1.08);
+          const xx = uu * halfW;
+          const yy = -0.22 + vv * 0.48;
+          uvs.push((xx + 1.25) / 2.5, (yy + 1.25) / 2.5);
+        }
+      }
+
+      const stride = segU + 1;
+      for (let j = 0; j < segV; j++) {
+        for (let i = 0; i < segU; i++) {
+          const a = j * stride + i;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          idx.push(a, b, d, a, d, c);
+        }
+      }
+
+      const capGeo = new THREE.BufferGeometry();
+      capGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      capGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      capGeo.setIndex(idx);
+      capGeo.computeVertexNormals();
+      noseGroup.add(new THREE.Mesh(capGeo, whiteMat));
+
+      // Blush-pink inner silicone gasket/side walls joining nose bridge smoothly to inner shell
+      const skirtPos = [];
+      const skirtIdx = [];
+      let vCursor = 0;
+
+      const addSkirt = (outerPts, innerPts, flip) => {
+        for (let k = 0; k < outerPts.length - 1; k++) {
+          const a = outerPts[k], b = outerPts[k + 1];
+          const c = innerPts[k], d = innerPts[k + 1];
+          skirtPos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z);
+          if (flip) skirtIdx.push(vCursor, vCursor + 2, vCursor + 3, vCursor, vCursor + 3, vCursor + 1);
+          else skirtIdx.push(vCursor, vCursor + 1, vCursor + 3, vCursor, vCursor + 3, vCursor + 2);
+          vCursor += 4;
+        }
+      };
+
+      const leftOuter = [], leftInner = [];
+      const rightOuter = [], rightInner = [];
+      for (let j = 0; j <= segV; j++) {
+        const vv = j / segV;
+        const yy = -0.22 + vv * 0.48;
+        const halfW = 0.068 + 0.132 * Math.pow(1 - vv, 1.08);
+        leftOuter.push(nosePt(-1, vv, 0.015));
+        leftInner.push(deformFace(-halfW * 1.05, yy, -0.022));
+        rightOuter.push(nosePt(1, vv, 0.015));
+        rightInner.push(deformFace(halfW * 1.05, yy, -0.022));
+      }
+      addSkirt(leftOuter, leftInner, true);
+      addSkirt(rightOuter, rightInner, false);
+
+      // Soft bottom curved lip inside nostrils
+      const botOuter = [], botInner = [];
+      for (let i = 0; i <= segU; i++) {
+        const uu = (i / segU) * 2 - 1;
+        botOuter.push(nosePt(uu, 0, 0.015));
+        botInner.push(deformFace(uu * 0.19, -0.24, -0.022));
+      }
+      addSkirt(botOuter, botInner, false);
+
+      const skirtGeo = new THREE.BufferGeometry();
+      skirtGeo.setAttribute('position', new THREE.Float32BufferAttribute(skirtPos, 3));
+      skirtGeo.setIndex(skirtIdx);
+      skirtGeo.computeVertexNormals();
+      noseGroup.add(new THREE.Mesh(skirtGeo, pinkMat));
+
+      return noseGroup;
+    }
+
+    // Build exact 129-LED symmetric hexagonal array mounted INSIDE the mask facing -Z
+    function build129LedArray(outerPoly, eyeL, eyeR, mouthPoly, nosePoly) {
+      const shrinkOut = scalePoly(outerPoly, 0.89);
+      const expEL = scalePoly(eyeL, 1.15);
+      const expER = scalePoly(eyeR, 1.15);
+      const expM = scalePoly(mouthPoly, 1.16);
+      const expN = scalePoly(nosePoly, 1.16);
+
+      const dx = 0.156;
+      const dy = dx * 0.866;
+      const centerPts = [];
+      const symPairs = [];
+
+      for (let r = -8; r <= 8; r++) {
+        const y = r * dy + 0.04;
+        const even = r % 2 === 0;
+        if (even) {
+          if (pointInPoly(0, y, shrinkOut) && !pointInPoly(0, y, expEL) && !pointInPoly(0, y, expER) && !pointInPoly(0, y, expM) && !pointInPoly(0, y, expN)) {
+            centerPts.push([0, y]);
+          }
+          for (let k = 1; k <= 7; k++) {
+            const x = k * dx;
+            if (pointInPoly(x, y, shrinkOut) && !pointInPoly(x, y, expEL) && !pointInPoly(x, y, expER) && !pointInPoly(x, y, expM) && !pointInPoly(x, y, expN)) {
+              symPairs.push([[x, y], [-x, y]]);
+            }
+          }
+        } else {
+          for (let k = 0; k <= 6; k++) {
+            const x = (k + 0.5) * dx;
+            if (pointInPoly(x, y, shrinkOut) && !pointInPoly(x, y, expEL) && !pointInPoly(x, y, expER) && !pointInPoly(x, y, expM) && !pointInPoly(x, y, expN)) {
+              symPairs.push([[x, y], [-x, y]]);
+            }
+          }
+        }
+      }
+
+      // Sort outer pairs by distance to center and keep exact total of 129 LEDs
+      symPairs.sort((a, b) => Math.hypot(a[0][0], a[0][1]) - Math.hypot(b[0][0], b[0][1]));
+      const ledCoords = [...centerPts];
+      for (const pair of symPairs) {
+        if (ledCoords.length + 2 <= 129) {
+          ledCoords.push(pair[0], pair[1]);
+        }
+      }
+      // Top up symmetrically or trim if center count is even
+      while (ledCoords.length > 129) ledCoords.pop();
+
+      const diodeGeo = new THREE.SphereGeometry(0.021, 10, 10);
+      ledMat = new THREE.MeshBasicMaterial({ color: currentLedColor });
+      const inst = new THREE.InstancedMesh(diodeGeo, ledMat, ledCoords.length);
+      const dummy = new THREE.Object3D();
+
+      for (let i = 0; i < ledCoords.length; i++) {
+        const [lx, ly] = ledCoords[i];
+        const p = deformFace(lx, ly, -0.036); // Strictly on INNER blush-pink surface!
+        dummy.position.copy(p);
+        dummy.scale.set(1.0, 1.0, 0.55);
+        dummy.lookAt(deformFace(lx, ly, -0.5));
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      return inst;
     }
 
     function init3DMask() {
       if (isInitialized3D) return;
       const container = document.getElementById('canvas-container');
       if (typeof THREE === 'undefined') {
-        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-200/80 px-4 text-center">Kunde inte ladda 3D-vyn just nu. Prova att ladda om sidan.</div>';
+        container.innerHTML = '<div class="h-full flex items-center justify-center text-sm text-rose-100/70 px-6 text-center">Kunde inte ladda 3D-biblioteket just nu. Ladda om sidan och försök igen.</div>';
         return;
       }
       isInitialized3D = true;
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(0, 0, 4.4);
+      camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.1, 100);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
       container.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-      const keyLight = new THREE.DirectionalLight(0xfff7f2, 0.7);
-      keyLight.position.set(2.5, 3.5, 5);
+      // Balanced studio lighting rig for luxury porcelain & blush silicone
+      const hemi = new THREE.HemisphereLight(0xfff7f4, 0x2a1424, 0.85);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfffaf4, 1.15);
+      keyLight.position.set(3.2, 4.0, 5.2);
       scene.add(keyLight);
 
-      const backLight = new THREE.DirectionalLight(0xffd6e0, 0.45);
-      backLight.position.set(-2.5, -1, -4);
-      scene.add(backLight);
+      const fillLight = new THREE.DirectionalLight(0xe6e0ff, 0.48);
+      fillLight.position.set(-4.0, 1.0, 3.0);
+      scene.add(fillLight);
 
+      rimLight = new THREE.DirectionalLight(currentLedColor, 0.72);
+      rimLight.position.set(0.0, 1.5, -5.0);
+      scene.add(rimLight);
+
+      // Mask root group
       maskGroup = new THREE.Group();
       scene.add(maskGroup);
 
-      const maskGeo = buildCurvedMaskGeometry();
-      const maskMat = new THREE.MeshStandardMaterial({
-        map: createVeolumiTexture(),
-        roughness: 0.4,
-        metalness: 0.08,
-        side: THREE.DoubleSide
-      });
-      const maskMesh = new THREE.Mesh(maskGeo, maskMat);
-      maskGroup.add(maskMesh);
+      // 1. Exact Bezier contours
+      const outerPoly = getOuterContour();
+      const eyeL = getEyeContour(-1);
+      const eyeR = getEyeContour(1);
+      const mouthPoly = getMouthContour();
+      const nosePoly = getNoseCutout();
 
-      // Subtle eye rings
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf4a8c4, roughness: 0.45, metalness: 0.05 });
-      [-0.42, 0.42].forEach((uEye) => {
-        const p = maskPoint(uEye, 0.24);
-        const ringGeo = new THREE.TorusGeometry(0.19, 0.018, 12, 32);
-        ringGeo.scale(1.15, 0.65, 1);
-        const ring = new THREE.Mesh(ringGeo, trimMat);
-        ring.position.set(p.x, p.y, p.z + 0.015);
-        ring.rotation.y = -uEye * 0.75;
-        maskGroup.add(ring);
-      });
+      const outerV2 = outerPoly.map((p) => new THREE.Vector2(p[0], p[1]));
+      const holesV2 = [eyeL, eyeR, mouthPoly, nosePoly].map((h) => h.map((p) => new THREE.Vector2(p[0], p[1])));
 
-      // Clean head strap wrapping around the back (-Z)
-      const strapCurve = new THREE.CatmullRomCurve3([
-        maskPoint(-0.98, 0.12),
-        new THREE.Vector3(-0.95, 0.12, -0.85),
-        new THREE.Vector3(0, 0.12, -1.12),
-        new THREE.Vector3(0.95, 0.12, -0.85),
-        maskPoint(0.98, 0.12)
-      ]);
-      const strapGeo = new THREE.TubeGeometry(strapCurve, 36, 0.032, 12, false);
-      const strapMesh = new THREE.Mesh(strapGeo, trimMat);
-      maskGroup.add(strapMesh);
+      const rawVerts = [...outerPoly, ...eyeL, ...eyeR, ...mouthPoly, ...nosePoly];
+      const rawFaces = THREE.ShapeUtils.triangulateShape(outerV2, holesV2);
 
-      // LED beads arranged along the curved mask surface
-      innerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
-      const dotGeo = new THREE.SphereGeometry(0.018, 8, 8);
-      for (let v = -0.82; v <= 0.82; v += 0.23) {
-        for (let u = -0.82; u <= 0.82; u += 0.23) {
-          if (isInsideEyeOrMouth(u, v)) continue;
-          const p = maskPoint(u, v);
-          const dot = new THREE.Mesh(dotGeo, innerGlowMat);
-          dot.position.set(p.x, p.y, p.z + 0.018);
-          maskGroup.add(dot);
-        }
+      // Ensure strict CCW winding (average 2D cross > 0)
+      let areaCheck = 0;
+      for (const [a, b, c] of rawFaces) {
+        areaCheck += (rawVerts[b][0] - rawVerts[a][0]) * (rawVerts[c][1] - rawVerts[a][1]) -
+                     (rawVerts[c][0] - rawVerts[a][0]) * (rawVerts[b][1] - rawVerts[a][1]);
+      }
+      if (areaCheck < 0) rawFaces.forEach((f) => { const t = f[1]; f[1] = f[2]; f[2] = t; });
+
+      // Subdivide indexed triangles so bending creates velvety smooth curvature
+      const { verts, faces } = subdivideIndexed(rawVerts, rawFaces, 0.135, 3);
+
+      // Build Outer White Pearlescent Shell (+0.024)
+      const outerPos = [];
+      const outerUv = [];
+      const innerPos = [];
+      for (const [x, y] of verts) {
+        const po = deformFace(x, y, 0.024);
+        const pi = deformFace(x, y, -0.024);
+        outerPos.push(po.x, po.y, po.z);
+        innerPos.push(pi.x, pi.y, pi.z);
+        outerUv.push((x + 1.25) / 2.5, (y + 1.25) / 2.5);
       }
 
-      innerGlowLight = new THREE.PointLight(0xff2a55, 2.0, 3.5);
-      innerGlowLight.position.set(0, 0, 0.55);
-      maskGroup.add(innerGlowLight);
+      const outerIdx = [];
+      const innerIdx = [];
+      for (const [a, b, c] of faces) {
+        outerIdx.push(a, b, c);
+        innerIdx.push(a, c, b); // flipped inward normal
+      }
 
+      const textures = createVeolumiTextures();
+      outerMat = new THREE.MeshPhysicalMaterial({
+        map: textures.map,
+        roughnessMap: textures.roughnessMap,
+        bumpMap: textures.bumpMap,
+        bumpScale: 0.008,
+        roughness: 0.34,
+        metalness: 0.06,
+        clearcoat: 0.42,
+        clearcoatRoughness: 0.28,
+        transparent: true,
+        opacity: 1.0,
+        side: THREE.FrontSide
+      });
+
+      innerMat = new THREE.MeshStandardMaterial({
+        color: 0xf4b3c0,
+        emissive: new THREE.Color(currentLedColor),
+        emissiveIntensity: 0.28,
+        roughness: 0.62,
+        metalness: 0.02,
+        side: THREE.FrontSide
+      });
+
+      const outerGeo = new THREE.BufferGeometry();
+      outerGeo.setAttribute('position', new THREE.Float32BufferAttribute(outerPos, 3));
+      outerGeo.setAttribute('uv', new THREE.Float32BufferAttribute(outerUv, 2));
+      outerGeo.setIndex(outerIdx);
+      outerGeo.computeVertexNormals();
+      maskGroup.add(new THREE.Mesh(outerGeo, outerMat));
+
+      const innerGeo = new THREE.BufferGeometry();
+      innerGeo.setAttribute('position', new THREE.Float32BufferAttribute(innerPos, 3));
+      innerGeo.setIndex(innerIdx);
+      innerGeo.computeVertexNormals();
+      maskGroup.add(new THREE.Mesh(innerGeo, innerMat));
+
+      // 2. Watertight Stitched Edge Walls (white around outer perimeter, blush-pink inside cutouts!)
+      const edgeMap = new Map();
+      for (const [a, b, c] of faces) {
+        edgeMap.set(`${a}_${b}`, [a, b]);
+        edgeMap.set(`${b}_${c}`, [b, c]);
+        edgeMap.set(`${c}_${a}`, [c, a]);
+      }
+
+      const rimWhitePos = [];
+      const rimWhiteIdx = [];
+      const rimPinkPos = [];
+      const rimPinkIdx = [];
+      let rwCount = 0, rpCount = 0;
+
+      const innerShrinkCheck = scalePoly(outerPoly, 0.94);
+
+      edgeMap.forEach(([u, v], key) => {
+        if (edgeMap.has(`${v}_${u}`)) return; // internal shared edge
+        const [ux, uy] = verts[u];
+        const [vx, vy] = verts[v];
+        const mx = (ux + vx) * 0.5;
+        const my = (uy + vy) * 0.5;
+        const isCutoutHole = pointInPoly(mx, my, innerShrinkCheck);
+
+        const uO = deformFace(ux, uy, 0.024);
+        const vO = deformFace(vx, vy, 0.024);
+        const uI = deformFace(ux, uy, -0.024);
+        const vI = deformFace(vx, vy, -0.024);
+
+        if (isCutoutHole) {
+          rimPinkPos.push(uO.x, uO.y, uO.z, vO.x, vO.y, vO.z, uI.x, uI.y, uI.z, vI.x, vI.y, vI.z);
+          rimPinkIdx.push(rpCount, rpCount + 3, rpCount + 1, rpCount, rpCount + 2, rpCount + 3);
+          rpCount += 4;
+        } else {
+          rimWhitePos.push(uO.x, uO.y, uO.z, vO.x, vO.y, vO.z, uI.x, uI.y, uI.z, vI.x, vI.y, vI.z);
+          rimWhiteIdx.push(rwCount, rwCount + 3, rwCount + 1, rwCount, rwCount + 2, rwCount + 3);
+          rwCount += 4;
+        }
+      });
+
+      const rimWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf6eeea, roughness: 0.38, metalness: 0.04 });
+      const rwGeo = new THREE.BufferGeometry();
+      rwGeo.setAttribute('position', new THREE.Float32BufferAttribute(rimWhitePos, 3));
+      rwGeo.setIndex(rimWhiteIdx);
+      rwGeo.computeVertexNormals();
+      maskGroup.add(new THREE.Mesh(rwGeo, rimWhiteMat));
+
+      const rpGeo = new THREE.BufferGeometry();
+      rpGeo.setAttribute('position', new THREE.Float32BufferAttribute(rimPinkPos, 3));
+      rpGeo.setIndex(rimPinkIdx);
+      rpGeo.computeVertexNormals();
+      maskGroup.add(new THREE.Mesh(rpGeo, innerMat));
+
+      // 3. Moulded Raised White Eye Frames + Glowing Blush-Pink Silicone Inner Cushions
+      eyeGasketMat = new THREE.MeshStandardMaterial({
+        color: 0xf6b8c4,
+        emissive: new THREE.Color(currentLedColor),
+        emissiveIntensity: 0.55,
+        roughness: 0.5
+      });
+
+      [eyeL, eyeR].forEach((eyeContour) => {
+        const outerRingPts = eyeContour.map(([x, y]) => deformFace(x, y, 0.036));
+        const outerCurve = new THREE.CatmullRomCurve3(outerRingPts, true);
+        const outerBezel = new THREE.Mesh(new THREE.TubeGeometry(outerCurve, 64, 0.030, 14, true), rimWhiteMat);
+        maskGroup.add(outerBezel);
+
+        const innerRingPts = scalePoly(eyeContour, 0.94).map(([x, y]) => deformFace(x, y, -0.008));
+        const innerCurve = new THREE.CatmullRomCurve3(innerRingPts, true);
+        const innerGasket = new THREE.Mesh(new THREE.TubeGeometry(innerCurve, 64, 0.025, 12, true), eyeGasketMat);
+        maskGroup.add(innerGasket);
+      });
+
+      // Soft glowing blush-pink lip rim around the mouth cutout
+      const mouthRingPts = scalePoly(mouthPoly, 0.97).map(([x, y]) => deformFace(x, y, -0.006));
+      const mouthCurve = new THREE.CatmullRomCurve3(mouthRingPts, true);
+      maskGroup.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve, 64, 0.023, 12, true), eyeGasketMat));
+
+      // 4. Sculpted 3D Nose Bridge Cover + Pink Silicone Side Gasket
+      maskGroup.add(buildNoseAssembly(outerMat, eyeGasketMat));
+
+      // 5. Double Wide Flat Elastic Head Straps + White Clasps (matching veolumimask.jfif)
+      const strapPinkMat = new THREE.MeshStandardMaterial({ color: 0xf2afc0, roughness: 0.68, metalness: 0.02 });
+      const upperAttachR = deformFace(1.16, 0.44, -0.005);
+      const upperAttachL = deformFace(-1.16, 0.44, -0.005);
+      const lowerAttachR = deformFace(1.10, -0.56, -0.005);
+      const lowerAttachL = deformFace(-1.10, -0.56, -0.005);
+
+      const upperStrapCurve = new THREE.CatmullRomCurve3([
+        upperAttachR,
+        new THREE.Vector3(0.96, 0.41, -0.96),
+        new THREE.Vector3(0.55, 0.36, -1.28),
+        new THREE.Vector3(0.0, 0.34, -1.36),
+        new THREE.Vector3(-0.55, 0.36, -1.28),
+        new THREE.Vector3(-0.96, 0.41, -0.96),
+        upperAttachL
+      ]);
+      maskGroup.add(new THREE.Mesh(createFlatRibbonStrap(upperStrapCurve, 56, 0.165, 0.026), strapPinkMat));
+
+      const lowerStrapCurve = new THREE.CatmullRomCurve3([
+        lowerAttachR,
+        new THREE.Vector3(0.90, -0.53, -0.90),
+        new THREE.Vector3(0.52, -0.47, -1.20),
+        new THREE.Vector3(0.0, -0.45, -1.28),
+        new THREE.Vector3(-0.52, -0.47, -1.20),
+        new THREE.Vector3(-0.90, -0.53, -0.90),
+        lowerAttachL
+      ]);
+      maskGroup.add(new THREE.Mesh(createFlatRibbonStrap(lowerStrapCurve, 56, 0.155, 0.026), strapPinkMat));
+
+      // White strap buckle clasps anchored at upper & lower tabs
+      const claspConfigs = [
+        [upperAttachR, new THREE.Vector3(0.98, 0.425, -0.82), 0.185],
+        [upperAttachL, new THREE.Vector3(-0.98, 0.425, -0.82), 0.185],
+        [lowerAttachR, new THREE.Vector3(0.92, -0.54, -0.78), 0.175],
+        [lowerAttachL, new THREE.Vector3(-0.92, -0.54, -0.78), 0.175]
+      ];
+      claspConfigs.forEach(([p0, p1, h]) => {
+        const claspCurve = new THREE.CatmullRomCurve3([p0, p1]);
+        maskGroup.add(new THREE.Mesh(createFlatRibbonStrap(claspCurve, 10, h, 0.044), rimWhiteMat));
+      });
+
+      // 6. Exact 129 Medical-Grade LEDs Mounted on the INNER Blush-Pink Silicone Lining
+      ledInstanced = build129LedArray(outerPoly, eyeL, eyeR, mouthPoly, nosePoly);
+      maskGroup.add(ledInstanced);
+
+      // 7. Internal Optical Point Light & Subtle Glow Halo Sprites
+      innerLight = new THREE.PointLight(currentLedColor, 3.0, 4.5);
+      innerLight.position.set(0, 0.05, -0.52);
+      maskGroup.add(innerLight);
+
+      const glowTex = createGlowSpriteTexture();
+      const spriteSpecs = [
+        { pos: [0, 0.0, -0.45], scale: 3.6, opacity: 0.28 },
+        { pos: [-0.36, 0.28, -0.10], scale: 0.92, opacity: 0.34 },
+        { pos: [0.36, 0.28, -0.10], scale: 0.92, opacity: 0.34 },
+        { pos: [0, -0.56, -0.08], scale: 0.98, opacity: 0.36 }
+      ];
+      glowSprites = spriteSpecs.map((s) => {
+        const sm = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: currentLedColor,
+          transparent: true,
+          opacity: s.opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(sm);
+        sp.position.set(s.pos[0], s.pos[1], s.pos[2]);
+        sp.scale.set(s.scale, s.scale, 1);
+        maskGroup.add(sp);
+        return { sprite: sp, baseOpacity: s.opacity };
+      });
+
+      // 8. Luminous 3D Orbital Particle Cloud (Epiminds-inspired depth aura)
+      const pCount = 1100;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const u = Math.random();
+        const v = Math.random();
+        const thetaP = u * Math.PI * 2;
+        const phiP = Math.acos(2 * v - 1);
+        const radius = 1.9 + Math.random() * 2.6;
+        pPos[i * 3] = Math.sin(phiP) * Math.cos(thetaP) * radius * 1.15;
+        pPos[i * 3 + 1] = Math.cos(phiP) * radius * 0.9;
+        pPos[i * 3 + 2] = Math.sin(phiP) * Math.sin(thetaP) * radius - 0.55;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      particleMat = new THREE.PointsMaterial({
+        map: glowTex,
+        color: currentLedColor,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.58,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      particleCloud = new THREE.Points(pGeo, particleMat);
+      scene.add(particleCloud);
+
+      // Start zoomed out slightly for dramatic dolly-in reveal
+      dist = 6.2;
+      targetDist = 4.55;
+
+      // Damped Pointer Drag + Wheel Zoom
       const dom = renderer.domElement;
       dom.addEventListener('pointerdown', (e) => {
         isDragging = true;
@@ -413,11 +1388,15 @@
       window.addEventListener('pointerup', () => { isDragging = false; });
       window.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
-        maskGroup.rotation.y += (e.clientX - prevX) * 0.012;
-        maskGroup.rotation.x = Math.max(-0.55, Math.min(0.55, maskGroup.rotation.x + (e.clientY - prevY) * 0.008));
+        targetYaw += (e.clientX - prevX) * 0.0085;
+        targetPitch = Math.max(-0.62, Math.min(0.62, targetPitch + (e.clientY - prevY) * 0.0065));
         prevX = e.clientX;
         prevY = e.clientY;
       });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        targetDist = Math.max(2.9, Math.min(6.4, targetDist + e.deltaY * 0.0022));
+      }, { passive: false });
 
       window.addEventListener('resize', () => {
         if (!container.clientWidth || !renderer || !camera) return;
@@ -426,34 +1405,165 @@
         renderer.setSize(container.clientWidth, container.clientHeight);
       });
 
+      const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
-        if (!isDragging) maskGroup.rotation.y += 0.006;
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        if (autoSpin && !isDragging) {
+          targetYaw += dt * 0.24;
+        }
+
+        // Smooth camera damping
+        const lerpFactor = 1 - Math.exp(-dt * 5.2);
+        yaw += (targetYaw - yaw) * lerpFactor;
+        pitch += (targetPitch - pitch) * lerpFactor;
+        dist += (targetDist - dist) * lerpFactor;
+
+        camera.position.set(
+          Math.sin(yaw) * Math.cos(pitch) * dist,
+          Math.sin(pitch) * dist + 0.04,
+          Math.cos(yaw) * Math.cos(pitch) * dist
+        );
+        camera.lookAt(0, -0.02, -0.25);
+
+        // Gentle mask levitation & LED breathing pulse
+        maskGroup.position.y = Math.sin(t * 1.15) * 0.055;
+        const pulse = 0.85 + 0.15 * Math.sin(t * 2.3);
+        if (innerLight) innerLight.intensity = 2.6 + pulse * 0.9;
+        if (innerMat) innerMat.emissiveIntensity = 0.22 + pulse * 0.14;
+        if (eyeGasketMat) eyeGasketMat.emissiveIntensity = 0.44 + pulse * 0.22;
+        for (const gs of glowSprites) {
+          gs.sprite.material.opacity = gs.baseOpacity * (0.78 + 0.34 * pulse);
+        }
+
+        // Smooth X-ray opacity fade
+        const desiredOpacity = isXray ? 0.34 : 1.0;
+        outerMat.opacity += (desiredOpacity - outerMat.opacity) * (1 - Math.exp(-dt * 7));
+
+        // Slow particle drift
+        if (particleCloud) {
+          particleCloud.rotation.y = t * 0.045;
+          particleCloud.rotation.x = Math.sin(t * 0.12) * 0.08;
+        }
+
         renderer.render(scene, camera);
       }
       animate();
     }
 
+    // =========================================================================
+    // 3. UI INTERACTIONS & STATE
+    // =========================================================================
+    function setLedMode(btn) {
+      const hex = btn.dataset.color;
+      const glow = btn.dataset.glow;
+      const soft = btn.dataset.soft;
+      const nm = btn.dataset.nm;
+      const label = btn.dataset.label;
+      const effect = btn.dataset.effect;
+      currentLedColor = hex;
+
+      document.documentElement.style.setProperty('--led-accent', hex);
+      document.documentElement.style.setProperty('--led-glow', glow);
+      document.documentElement.style.setProperty('--led-soft', soft);
+
+      document.getElementById('active-nm-pill').textContent = nm;
+      document.getElementById('active-mode-title').textContent = label;
+      document.getElementById('active-mode-effect').textContent = effect;
+      document.getElementById('hud-nm').textContent = nm;
+      document.getElementById('hud-effect').textContent = `${label}: ${effect}.`;
+
+      document.querySelectorAll('.led-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (ledMat) ledMat.color.set(hex);
+      if (innerLight) innerLight.color.set(hex);
+      if (rimLight) rimLight.color.set(hex);
+      if (innerMat) innerMat.emissive.set(hex);
+      if (eyeGasketMat) eyeGasketMat.emissive.set(hex);
+      if (particleMat) particleMat.color.set(hex);
+      glowSprites.forEach((gs) => gs.sprite.material.color.set(hex));
+    }
+
+    function unwrapGift() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 115,
+          spread: 78,
+          origin: { y: 0.58 },
+          colors: ['#ff2e63', '#f5c7a9', '#fef3c7', '#fbcfe8', '#ffffff']
+        });
+      }
+      const giftStage = document.getElementById('gift-stage');
+      const revealStage = document.getElementById('reveal-stage');
+      giftStage.style.opacity = '0';
+      giftStage.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      giftStage.style.transform = 'scale(0.94)';
+
+      setTimeout(() => {
+        giftStage.classList.add('stage-hidden');
+        revealStage.classList.remove('stage-hidden');
+        init3DMask();
+        requestAnimationFrame(() => {
+          revealStage.style.opacity = '1';
+        });
+      }, 460);
+    }
+
     document.getElementById('unwrap-btn').addEventListener('click', unwrapGift);
 
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      const giftStage = document.getElementById('gift-stage');
+      const revealStage = document.getElementById('reveal-stage');
+      revealStage.style.opacity = '0';
+      setTimeout(() => {
+        revealStage.classList.add('stage-hidden');
+        giftStage.classList.remove('stage-hidden');
+        giftStage.style.opacity = '1';
+        giftStage.style.transform = 'scale(1)';
+      }, 450);
+    });
+
     document.querySelectorAll('.led-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLedMode(btn));
+    });
+
+    // Smooth camera preset angles
+    const camPresets = {
+      threequarter: { yaw: -0.44, pitch: 0.05, dist: 4.55 },
+      front:        { yaw: 0.0,   pitch: 0.03, dist: 4.35 },
+      back:         { yaw: Math.PI - 0.16, pitch: 0.08, dist: 4.15 },
+      side:         { yaw: -1.42, pitch: 0.04, dist: 4.55 }
+    };
+    const spinBtn = document.getElementById('spin-btn');
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const hexColor = btn.dataset.color;
-        const label = btn.dataset.label;
-        const effectText = btn.dataset.effect;
-        document.getElementById('current-mode-badge').textContent = label;
-        document.getElementById('mode-description').textContent = '✨ Effekt: ' + effectText;
-        document.querySelectorAll('.led-btn').forEach((b) => {
-          b.classList.remove('ring-2', 'ring-white', 'bg-rose-500/30');
-          b.classList.add('bg-white/5');
-        });
-        btn.classList.remove('bg-white/5');
-        btn.classList.add('ring-2', 'ring-white', 'bg-rose-500/30');
-        if (innerGlowLight && innerGlowMat) {
-          innerGlowLight.color.set(hexColor);
-          innerGlowMat.color.set(hexColor);
-        }
+        const preset = camPresets[btn.dataset.cam];
+        if (!preset) return;
+        targetYaw = preset.yaw;
+        targetPitch = preset.pitch;
+        targetDist = preset.dist;
+        autoSpin = false;
+        spinBtn.classList.remove('active');
+        spinBtn.textContent = 'Auto-rotation: Av';
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
       });
+    });
+
+    document.getElementById('xray-btn').addEventListener('click', (e) => {
+      isXray = !isXray;
+      e.currentTarget.classList.toggle('active', isXray);
+      e.currentTarget.textContent = isXray ? 'Visa solid mask' : 'Lys igenom';
+    });
+
+    spinBtn.addEventListener('click', () => {
+      autoSpin = !autoSpin;
+      spinBtn.classList.toggle('active', autoSpin);
+      spinBtn.textContent = autoSpin ? 'Auto-rotation: På' : 'Auto-rotation: Av';
     });
   </script>
 </body>
