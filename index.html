@@ -212,17 +212,17 @@
       canvas.width = 1024;
       canvas.height = 1024;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fcfaf9';
+      ctx.fillStyle = '#fcf7f5';
       ctx.fillRect(0, 0, 1024, 1024);
 
-      const size = 64;
+      const size = 56;
       const h = size * Math.sqrt(3);
-      for (let row = -1; row < 18; row++) {
-        for (let col = -1; col < 18; col++) {
+      for (let row = -1; row < 20; row++) {
+        for (let col = -1; col < 20; col++) {
           const cx = col * size * 1.5;
           const cy = row * h + (col % 2 === 0 ? 0 : h / 2);
-          ctx.strokeStyle = '#d4a387';
-          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(212, 163, 135, 0.55)';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           for (let i = 0; i < 6; i++) {
             const angle = (Math.PI / 3) * i;
@@ -233,32 +233,94 @@
           }
           ctx.closePath();
           ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(212, 163, 135, 0.45)';
-          ctx.lineWidth = 2;
-          for (let i = 0; i < 6; i += 2) {
-            const angle = (Math.PI / 3) * i;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + size * Math.cos(angle), cy + size * Math.sin(angle));
-            ctx.stroke();
-          }
         }
       }
 
-      ctx.fillStyle = '#c58f70';
+      ctx.fillStyle = '#b98365';
       ctx.font = 'bold 34px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('VEOLUMI', 512, 185);
-      ctx.fillRect(435, 196, 154, 3);
+      ctx.fillText('VEOLUMI', 512, 165);
+      ctx.fillRect(435, 176, 154, 3);
       return new THREE.CanvasTexture(canvas);
     }
 
-    function getMaskSurfaceZ(x, y) {
-      const curveZ = -0.58 * (x * x);
-      const noseDist = Math.hypot(x * 2.4, (y + 0.05) * 1.4);
-      const noseBump = noseDist < 0.55 ? Math.cos((noseDist / 0.55) * (Math.PI / 2)) * 0.24 : 0;
-      return curveZ + noseBump;
+    function maskPoint(u, v) {
+      // u in [-1, 1] left-to-right, v in [-1, 1] bottom-to-top
+      const widthScale = 1.05 * (1 - 0.16 * Math.max(0, -v));
+      const x = u * widthScale;
+      const y = v * 1.25;
+
+      // Smooth cylindrical wrap around the face
+      const angle = u * 0.82;
+      let z = Math.cos(angle) * 0.65 - 0.65;
+
+      // Subtle nose bridge bump along center
+      const noseY = (y - 0.02) / 0.36;
+      const noseX = x / 0.14;
+      const noseProfile = Math.exp(-(noseX * noseX + noseY * noseY));
+      z += noseProfile * 0.18;
+
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function isInsideEyeOrMouth(u, v) {
+      // Left & right eye openings
+      const leftDx = (u + 0.42) / 0.22;
+      const leftDy = (v - 0.24) / 0.12;
+      if (leftDx * leftDx + leftDy * leftDy < 1) return true;
+
+      const rightDx = (u - 0.42) / 0.22;
+      const rightDy = (v - 0.24) / 0.12;
+      if (rightDx * rightDx + rightDy * rightDy < 1) return true;
+
+      // Small mouth opening
+      const mouthDx = u / 0.18;
+      const mouthDy = (v + 0.48) / 0.08;
+      if (mouthDx * mouthDx + mouthDy * mouthDy < 1) return true;
+
+      return false;
+    }
+
+    function buildCurvedMaskGeometry() {
+      const segU = 48;
+      const segV = 48;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = (iv / segV) * 2 - 1;
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = (iu / segU) * 2 - 1;
+          const p = maskPoint(u, v);
+          positions.push(p.x, p.y, p.z);
+          uvs.push((u + 1) * 0.5, (v + 1) * 0.5);
+        }
+      }
+
+      const rowStride = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const vCenter = ((iv + 0.5) / segV) * 2 - 1;
+          const uCenter = ((iu + 0.5) / segU) * 2 - 1;
+          if (isInsideEyeOrMouth(uCenter, vCenter)) continue;
+
+          const a = iv * rowStride + iu;
+          const b = a + 1;
+          const c = (iv + 1) * rowStride + iu;
+          const d = c + 1;
+
+          indices.push(a, b, d);
+          indices.push(a, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
     }
 
     function init3DMask() {
@@ -272,106 +334,74 @@
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(0, 0, 5.2);
+      camera.position.set(0, 0, 4.4);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       container.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const dirLight = new THREE.DirectionalLight(0xfff5f0, 0.75);
-      dirLight.position.set(3, 5, 5);
-      scene.add(dirLight);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      const keyLight = new THREE.DirectionalLight(0xfff7f2, 0.7);
+      keyLight.position.set(2.5, 3.5, 5);
+      scene.add(keyLight);
+
+      const backLight = new THREE.DirectionalLight(0xffd6e0, 0.45);
+      backLight.position.set(-2.5, -1, -4);
+      scene.add(backLight);
 
       maskGroup = new THREE.Group();
       scene.add(maskGroup);
 
-      const maskShape = new THREE.Shape();
-      maskShape.moveTo(0, 1.45);
-      maskShape.bezierCurveTo(0.85, 1.45, 1.15, 0.95, 1.12, 0.2);
-      maskShape.bezierCurveTo(1.10, -0.55, 0.82, -1.25, 0, -1.35);
-      maskShape.bezierCurveTo(-0.82, -1.25, -1.10, -0.55, -1.12, 0.2);
-      maskShape.bezierCurveTo(-1.15, 0.95, -0.85, 1.45, 0, 1.45);
-
-      const leftEye = new THREE.Path();
-      leftEye.absellipse(-0.42, 0.38, 0.25, 0.13, 0, Math.PI * 2, false, 0.12);
-      maskShape.holes.push(leftEye);
-
-      const rightEye = new THREE.Path();
-      rightEye.absellipse(0.42, 0.38, 0.25, 0.13, 0, Math.PI * 2, false, -0.12);
-      maskShape.holes.push(rightEye);
-
-      const mouth = new THREE.Path();
-      mouth.absellipse(0, -0.58, 0.28, 0.14, 0, Math.PI * 2, false, 0);
-      maskShape.holes.push(mouth);
-
-      const extrudeDepth = 0.08;
-      const bevelThickness = 0.025;
-      const maskGeo = new THREE.ExtrudeGeometry(maskShape, {
-        depth: extrudeDepth,
-        bevelEnabled: true,
-        bevelSegments: 4,
-        steps: 1,
-        bevelSize: 0.025,
-        bevelThickness
-      });
-
-      const pos = maskGeo.attributes.position;
-      const uv = maskGeo.attributes.uv;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
-        uv.setXY(i, (x + 1.2) / 2.4, (y + 1.4) / 2.9);
-        pos.setZ(i, z + getMaskSurfaceZ(x, y));
-      }
-      maskGeo.computeVertexNormals();
-
-      const maskMesh = new THREE.Mesh(maskGeo, new THREE.MeshStandardMaterial({
+      const maskGeo = buildCurvedMaskGeometry();
+      const maskMat = new THREE.MeshStandardMaterial({
         map: createVeolumiTexture(),
-        roughness: 0.35,
-        metalness: 0.12
-      }));
+        roughness: 0.4,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+      const maskMesh = new THREE.Mesh(maskGeo, maskMat);
       maskGroup.add(maskMesh);
 
-      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.5 });
-      [-0.42, 0.42].forEach((ex, idx) => {
-        const rimGeo = new THREE.TorusGeometry(0.21, 0.028, 12, 32);
-        rimGeo.scale(1.22, 0.68, 1);
-        const rim = new THREE.Mesh(rimGeo, pinkMat);
-        rim.position.set(ex, 0.38, getMaskSurfaceZ(ex, 0.38) + extrudeDepth + bevelThickness);
-        rim.rotation.z = idx === 0 ? 0.12 : -0.12;
-        rim.rotation.y = idx === 0 ? -0.35 : 0.35;
-        maskGroup.add(rim);
+      // Subtle eye rings
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf4a8c4, roughness: 0.45, metalness: 0.05 });
+      [-0.42, 0.42].forEach((uEye) => {
+        const p = maskPoint(uEye, 0.24);
+        const ringGeo = new THREE.TorusGeometry(0.19, 0.018, 12, 32);
+        ringGeo.scale(1.15, 0.65, 1);
+        const ring = new THREE.Mesh(ringGeo, trimMat);
+        ring.position.set(p.x, p.y, p.z + 0.015);
+        ring.rotation.y = -uEye * 0.75;
+        maskGroup.add(ring);
       });
 
-      const strapGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.24, 32, 1, true, Math.PI * 0.65, Math.PI * 1.7);
-      const strapTop = new THREE.Mesh(strapGeo, pinkMat);
-      strapTop.position.set(0, 0.32, -0.78);
-      strapTop.scale.set(1.05, 1, 1.15);
-      maskGroup.add(strapTop);
+      // Clean head strap wrapping around the back (-Z)
+      const strapCurve = new THREE.CatmullRomCurve3([
+        maskPoint(-0.98, 0.12),
+        new THREE.Vector3(-0.95, 0.12, -0.85),
+        new THREE.Vector3(0, 0.12, -1.12),
+        new THREE.Vector3(0.95, 0.12, -0.85),
+        maskPoint(0.98, 0.12)
+      ]);
+      const strapGeo = new THREE.TubeGeometry(strapCurve, 36, 0.032, 12, false);
+      const strapMesh = new THREE.Mesh(strapGeo, trimMat);
+      maskGroup.add(strapMesh);
 
-      const strapBottom = new THREE.Mesh(strapGeo, pinkMat);
-      strapBottom.position.set(0, -0.52, -0.72);
-      strapBottom.scale.set(0.95, 0.85, 1.05);
-      maskGroup.add(strapBottom);
-
+      // LED beads arranged along the curved mask surface
       innerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
-      const dotGeo = new THREE.SphereGeometry(0.024, 8, 8);
-      for (let y = -1.05; y <= 1.15; y += 0.24) {
-        for (let x = -0.82; x <= 0.82; x += 0.24) {
-          if (Math.abs(x) < 0.65 && y > 0.2 && y < 0.55) continue;
-          if (Math.abs(x) < 0.35 && y > -0.72 && y < -0.42) continue;
-          if (x * x + (y * 0.75) * (y * 0.75) > 0.88) continue;
+      const dotGeo = new THREE.SphereGeometry(0.018, 8, 8);
+      for (let v = -0.82; v <= 0.82; v += 0.23) {
+        for (let u = -0.82; u <= 0.82; u += 0.23) {
+          if (isInsideEyeOrMouth(u, v)) continue;
+          const p = maskPoint(u, v);
           const dot = new THREE.Mesh(dotGeo, innerGlowMat);
-          dot.position.set(x, y, getMaskSurfaceZ(x, y) + extrudeDepth + bevelThickness + 0.015);
+          dot.position.set(p.x, p.y, p.z + 0.018);
           maskGroup.add(dot);
         }
       }
 
-      innerGlowLight = new THREE.PointLight(0xff2a55, 2.2, 4);
-      innerGlowLight.position.set(0, 0, 0.6);
+      innerGlowLight = new THREE.PointLight(0xff2a55, 2.0, 3.5);
+      innerGlowLight.position.set(0, 0, 0.55);
       maskGroup.add(innerGlowLight);
 
       const dom = renderer.domElement;
@@ -384,7 +414,7 @@
       window.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
         maskGroup.rotation.y += (e.clientX - prevX) * 0.012;
-        maskGroup.rotation.x = Math.max(-0.6, Math.min(0.6, maskGroup.rotation.x + (e.clientY - prevY) * 0.008));
+        maskGroup.rotation.x = Math.max(-0.55, Math.min(0.55, maskGroup.rotation.x + (e.clientY - prevY) * 0.008));
         prevX = e.clientX;
         prevY = e.clientY;
       });
