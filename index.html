@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>God Jul Mamma! 🎄 Din Digitala Julklapp</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1f0a12 0%, #0d070a 100%);
+      color: #fdf8f9;
+      overflow-x: hidden;
+    }
+    .serif { font-family: 'Playfair Display', serif; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+    .gift-float { animation: float 3.5s ease-in-out infinite; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 214, 224, 0.15);
+    }
+    .snow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 380px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas-container:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+  <canvas id="snow-canvas" class="snow"></canvas>
+
+  <div id="gift-stage" class="relative z-10 max-w-md w-full text-center py-10 px-6 glass-card rounded-3xl shadow-2xl transition-all duration-700">
+    <div class="inline-block px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-semibold tracking-wider uppercase mb-4">
+      🎄 En speciell julklapp till dig 🎄
+    </div>
+    <h1 class="serif text-3xl sm:text-4xl font-bold text-white mb-3">God Jul, Mamma! ❤️</h1>
+    <p class="text-rose-100/80 text-sm sm:text-base mb-8 leading-relaxed">
+      Din riktiga julklapp är fortfarande på väg med posten, men jag ville att du skulle få öppna den redan idag!
+    </p>
+    <button type="button" id="unwrap-btn" class="group relative mx-auto block focus:outline-none">
+      <div class="gift-float w-48 h-48 mx-auto relative flex items-center justify-center">
+        <div class="absolute inset-4 bg-rose-500/30 blur-2xl rounded-full group-hover:bg-amber-400/40 transition-all duration-500"></div>
+        <svg viewBox="0 0 200 200" class="w-44 h-44 drop-shadow-2xl transform group-hover:scale-105 transition-transform duration-300" aria-hidden="true">
+          <rect x="35" y="75" width="130" height="100" rx="12" fill="#be123c" />
+          <rect x="88" y="75" width="24" height="100" fill="#fde68a" />
+          <rect x="28" y="55" width="144" height="26" rx="8" fill="#e11d48" />
+          <rect x="88" y="55" width="24" height="26" fill="#fcd34d" />
+          <path d="M100 55 C75 20, 45 45, 88 55 Z" fill="#fde68a" />
+          <path d="M100 55 C125 20, 155 45, 112 55 Z" fill="#fde68a" />
+          <circle cx="100" cy="53" r="9" fill="#f59e0b" />
+        </svg>
+      </div>
+      <span class="mt-6 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-sm shadow-lg">
+        🎁 Tryck för att öppna paketet
+      </span>
+    </button>
+  </div>
+
+  <div id="reveal-stage" class="hidden relative z-10 max-w-4xl w-full my-6 space-y-6 opacity-0 transition-opacity duration-1000">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-semibold mb-3">
+        ✨ Julklappsöverraskning • 7 LED-ljuslägen ✨
+      </div>
+      <h1 class="serif text-3xl sm:text-4xl font-bold text-white mb-2">Veolumi LED-ljusterapimask</h1>
+      <p class="text-rose-100/85 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+        God Jul älskade mamma! Hoppas du kommer älska den här när den landar i brevlådan. Tills dess kan du snurra på den i 3D och testa alla 7 ljuslägen här nedanför! ❤️
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-rose-200/70 px-2">
+          <span>👆 Dra för att rotera 360°</span>
+          <span id="current-mode-badge" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 font-semibold">Rött ljus (630 nm)</span>
+        </div>
+
+        <div id="canvas-container" class="my-1"></div>
+
+        <div>
+          <p class="text-xs text-center text-rose-100/70 mb-2.5 font-medium">Testa maskens 7 LED-ljuslägen:</p>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="led-buttons">
+            <button type="button" data-color="#ff2a55" data-label="Rött ljus (630 nm)" data-effect="Stödjer kollagen & hudens fasthet" class="led-btn ring-2 ring-white bg-rose-500/30 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#ff2a55] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Röd</span>
+            </button>
+            <button type="button" data-color="#e11d48" data-label="Nära Infraröd (849 nm)" data-effect="Djup hudreparation & cirkulation" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#991b1b] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Infraröd</span>
+            </button>
+            <button type="button" data-color="#facc15" data-label="Gult ljus (590 nm)" data-effect="Ger lyster & jämnare hudton" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#facc15] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Gul</span>
+            </button>
+            <button type="button" data-color="#22c55e" data-label="Grönt ljus (550 nm)" data-effect="Lugnar rodnad & balanserar huden" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#22c55e] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Grön</span>
+            </button>
+            <button type="button" data-color="#06b6d4" data-label="Cyan ljus (490 nm)" data-effect="Fräschar upp & lugnar känslig hud" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#06b6d4] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Cyan</span>
+            </button>
+            <button type="button" data-color="#3b82f6" data-label="Blått ljus (460 nm)" data-effect="Motverkar orenheter & talgobalans" class="led-btn bg-white/5 p-2 rounded-xl text-center transition">
+              <span class="w-4 h-4 rounded-full bg-[#3b82f6] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Blå</span>
+            </button>
+            <button type="button" data-color="#a855f7" data-label="Violett ljus (420 nm)" data-effect="Stärker hudbarriären & helhet" class="led-btn bg-white/5 p-2 rounded-xl text-center transition col-span-2 sm:col-span-1">
+              <span class="w-4 h-4 rounded-full bg-[#a855f7] block mx-auto mb-1"></span><span class="text-[11px] font-semibold block">Violett</span>
+            </button>
+          </div>
+          <p id="mode-description" class="text-center text-xs text-amber-200/90 mt-2.5 font-medium">✨ Effekt: Stödjer kollagen & hudens fasthet</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-6">
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <h2 class="font-bold text-base text-white">Höjdpunkter</h2>
+          <ul class="space-y-2 text-xs text-rose-50/90">
+            <li><span class="text-emerald-400 font-bold">✓</span> 7 ljuslägen för olika hudbehov</li>
+            <li><span class="text-emerald-400 font-bold">✓</span> 129 LED-lampor för ansiktet och mjuk silikonpassform</li>
+            <li><span class="text-emerald-400 font-bold">✓</span> Smidig hemmabehandling på cirka 10 minuter per gång</li>
+          </ul>
+          <p class="text-[11px] text-rose-200/60 pt-2 border-t border-white/10">
+            Tips: För bästa komfort, använd skydd eller blunda under sessionen och följ bruksanvisningen när masken kommer fram.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const snowCanvas = document.getElementById('snow-canvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.5 + 1,
+        d: Math.random() * 1 + 0.4
+      });
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = 'rgba(255, 240, 245, 0.55)';
+      sCtx.beginPath();
+      for (const f of flakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    let scene, camera, renderer, maskGroup, innerGlowLight, innerGlowMat;
+    let isDragging = false, prevX = 0, prevY = 0;
+    let isInitialized3D = false;
+
+    function unwrapGift() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      }
+      const giftStage = document.getElementById('gift-stage');
+      const revealStage = document.getElementById('reveal-stage');
+      giftStage.style.opacity = '0';
+      giftStage.style.transform = 'scale(0.9)';
+      setTimeout(() => {
+        giftStage.classList.add('hidden');
+        revealStage.classList.remove('hidden');
+        init3DMask();
+        requestAnimationFrame(() => {
+          revealStage.style.opacity = '1';
+        });
+      }, 500);
+    }
+
+    function createVeolumiTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fcfaf9';
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      const size = 64;
+      const h = size * Math.sqrt(3);
+      for (let row = -1; row < 18; row++) {
+        for (let col = -1; col < 18; col++) {
+          const cx = col * size * 1.5;
+          const cy = row * h + (col % 2 === 0 ? 0 : h / 2);
+          ctx.strokeStyle = '#d4a387';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i;
+            const px = cx + size * Math.cos(angle);
+            const py = cy + size * Math.sin(angle);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(212, 163, 135, 0.45)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 6; i += 2) {
+            const angle = (Math.PI / 3) * i;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + size * Math.cos(angle), cy + size * Math.sin(angle));
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.fillStyle = '#c58f70';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VEOLUMI', 512, 185);
+      ctx.fillRect(435, 196, 154, 3);
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function getMaskSurfaceZ(x, y) {
+      const curveZ = -0.58 * (x * x);
+      const noseDist = Math.hypot(x * 2.4, (y + 0.05) * 1.4);
+      const noseBump = noseDist < 0.55 ? Math.cos((noseDist / 0.55) * (Math.PI / 2)) * 0.24 : 0;
+      return curveZ + noseBump;
+    }
+
+    function init3DMask() {
+      if (isInitialized3D) return;
+      const container = document.getElementById('canvas-container');
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-200/80 px-4 text-center">Kunde inte ladda 3D-vyn just nu. Prova att ladda om sidan.</div>';
+        return;
+      }
+      isInitialized3D = true;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 0, 5.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dirLight = new THREE.DirectionalLight(0xfff5f0, 0.75);
+      dirLight.position.set(3, 5, 5);
+      scene.add(dirLight);
+
+      maskGroup = new THREE.Group();
+      scene.add(maskGroup);
+
+      const maskShape = new THREE.Shape();
+      maskShape.moveTo(0, 1.45);
+      maskShape.bezierCurveTo(0.85, 1.45, 1.15, 0.95, 1.12, 0.2);
+      maskShape.bezierCurveTo(1.10, -0.55, 0.82, -1.25, 0, -1.35);
+      maskShape.bezierCurveTo(-0.82, -1.25, -1.10, -0.55, -1.12, 0.2);
+      maskShape.bezierCurveTo(-1.15, 0.95, -0.85, 1.45, 0, 1.45);
+
+      const leftEye = new THREE.Path();
+      leftEye.absellipse(-0.42, 0.38, 0.25, 0.13, 0, Math.PI * 2, false, 0.12);
+      maskShape.holes.push(leftEye);
+
+      const rightEye = new THREE.Path();
+      rightEye.absellipse(0.42, 0.38, 0.25, 0.13, 0, Math.PI * 2, false, -0.12);
+      maskShape.holes.push(rightEye);
+
+      const mouth = new THREE.Path();
+      mouth.absellipse(0, -0.58, 0.28, 0.14, 0, Math.PI * 2, false, 0);
+      maskShape.holes.push(mouth);
+
+      const extrudeDepth = 0.08;
+      const bevelThickness = 0.025;
+      const maskGeo = new THREE.ExtrudeGeometry(maskShape, {
+        depth: extrudeDepth,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.025,
+        bevelThickness
+      });
+
+      const pos = maskGeo.attributes.position;
+      const uv = maskGeo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        uv.setXY(i, (x + 1.2) / 2.4, (y + 1.4) / 2.9);
+        pos.setZ(i, z + getMaskSurfaceZ(x, y));
+      }
+      maskGeo.computeVertexNormals();
+
+      const maskMesh = new THREE.Mesh(maskGeo, new THREE.MeshStandardMaterial({
+        map: createVeolumiTexture(),
+        roughness: 0.35,
+        metalness: 0.12
+      }));
+      maskGroup.add(maskMesh);
+
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.5 });
+      [-0.42, 0.42].forEach((ex, idx) => {
+        const rimGeo = new THREE.TorusGeometry(0.21, 0.028, 12, 32);
+        rimGeo.scale(1.22, 0.68, 1);
+        const rim = new THREE.Mesh(rimGeo, pinkMat);
+        rim.position.set(ex, 0.38, getMaskSurfaceZ(ex, 0.38) + extrudeDepth + bevelThickness);
+        rim.rotation.z = idx === 0 ? 0.12 : -0.12;
+        rim.rotation.y = idx === 0 ? -0.35 : 0.35;
+        maskGroup.add(rim);
+      });
+
+      const strapGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.24, 32, 1, true, Math.PI * 0.65, Math.PI * 1.7);
+      const strapTop = new THREE.Mesh(strapGeo, pinkMat);
+      strapTop.position.set(0, 0.32, -0.78);
+      strapTop.scale.set(1.05, 1, 1.15);
+      maskGroup.add(strapTop);
+
+      const strapBottom = new THREE.Mesh(strapGeo, pinkMat);
+      strapBottom.position.set(0, -0.52, -0.72);
+      strapBottom.scale.set(0.95, 0.85, 1.05);
+      maskGroup.add(strapBottom);
+
+      innerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
+      const dotGeo = new THREE.SphereGeometry(0.024, 8, 8);
+      for (let y = -1.05; y <= 1.15; y += 0.24) {
+        for (let x = -0.82; x <= 0.82; x += 0.24) {
+          if (Math.abs(x) < 0.65 && y > 0.2 && y < 0.55) continue;
+          if (Math.abs(x) < 0.35 && y > -0.72 && y < -0.42) continue;
+          if (x * x + (y * 0.75) * (y * 0.75) > 0.88) continue;
+          const dot = new THREE.Mesh(dotGeo, innerGlowMat);
+          dot.position.set(x, y, getMaskSurfaceZ(x, y) + extrudeDepth + bevelThickness + 0.015);
+          maskGroup.add(dot);
+        }
+      }
+
+      innerGlowLight = new THREE.PointLight(0xff2a55, 2.2, 4);
+      innerGlowLight.position.set(0, 0, 0.6);
+      maskGroup.add(innerGlowLight);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        maskGroup.rotation.y += (e.clientX - prevX) * 0.012;
+        maskGroup.rotation.x = Math.max(-0.6, Math.min(0.6, maskGroup.rotation.x + (e.clientY - prevY) * 0.008));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !renderer || !camera) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) maskGroup.rotation.y += 0.006;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    document.getElementById('unwrap-btn').addEventListener('click', unwrapGift);
+
+    document.querySelectorAll('.led-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hexColor = btn.dataset.color;
+        const label = btn.dataset.label;
+        const effectText = btn.dataset.effect;
+        document.getElementById('current-mode-badge').textContent = label;
+        document.getElementById('mode-description').textContent = '✨ Effekt: ' + effectText;
+        document.querySelectorAll('.led-btn').forEach((b) => {
+          b.classList.remove('ring-2', 'ring-white', 'bg-rose-500/30');
+          b.classList.add('bg-white/5');
+        });
+        btn.classList.remove('bg-white/5');
+        btn.classList.add('ring-2', 'ring-white', 'bg-rose-500/30');
+        if (innerGlowLight && innerGlowMat) {
+          innerGlowLight.color.set(hexColor);
+          innerGlowMat.color.set(hexColor);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
