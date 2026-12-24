@@ -95,40 +95,40 @@
     }
 
     .glass-surface {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 232, 238, 0.14);
+      border: 1px solid rgba(255, 232, 238, 0.16);
       box-shadow:
         0 20px 60px -20px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .glass-pill {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 230, 236, 0.14);
+      border: 1px solid rgba(255, 230, 236, 0.16);
       transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .glass-pill:hover {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 230, 236, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 230, 236, 0.36);
     }
 
     .glass-pill.active {
-      background: rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.15);
       border-color: var(--led-accent);
-      box-shadow: 0 0 22px -6px var(--led-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 22px -6px var(--led-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #fff;
     }
 
     .hud-callout {
-      background: linear-gradient(160deg, rgba(16, 10, 22, 0.62), rgba(10, 6, 14, 0.38));
+      background: linear-gradient(160deg, rgba(16, 10, 22, 0.72), rgba(10, 6, 14, 0.48));
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 225, 232, 0.11);
+      border: 1px solid rgba(255, 225, 232, 0.14);
       transition: border-color 0.45s ease, transform 0.35s ease;
     }
 
@@ -220,31 +220,31 @@
     /* 3D viewport & LED controls */
     #canvas-container {
       width: 100%;
-      height: 440px;
+      height: 450px;
       cursor: grab;
       touch-action: none;
       position: relative;
     }
     @media (min-width: 1024px) {
-      #canvas-container { height: 550px; }
+      #canvas-container { height: 580px; }
     }
     #canvas-container:active { cursor: grabbing; }
     #canvas-container canvas { display: block; outline: none; }
 
     .led-btn {
       position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
       transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .led-btn:hover {
-      background: rgba(255, 255, 255, 0.085);
+      background: rgba(255, 255, 255, 0.10);
       transform: translateY(-2px);
     }
     .led-btn.active {
       border-color: var(--btn-color, #ff2e63);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
-      box-shadow: 0 0 26px -8px var(--btn-color, #ff2e63), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+      box-shadow: 0 0 26px -8px var(--btn-color, #ff2e63), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .led-dot {
       transition: transform 0.28s ease, box-shadow 0.28s ease;
@@ -255,7 +255,7 @@
     }
 
     .editorial-accent-line {
-      background: linear-gradient(90deg, var(--led-accent), rgba(255, 255, 255, 0.12));
+      background: linear-gradient(90deg, var(--led-accent), rgba(255, 255, 255, 0.15));
       transition: background 0.6s ease;
     }
     .editorial-num {
@@ -277,17 +277,17 @@
 
   <!-- ==================== STAGE 0: MINIMAL OPENING ==================== -->
   <main id="intro-stage" class="relative z-20 min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center">
-    <p class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.3] font-medium text-white/95 max-w-xl mx-auto mb-10">
+    <p class="font-editorial text-3xl sm:text-4xl lg:text-[2.9rem] leading-[1.32] font-medium text-white/95 max-w-2xl mx-auto mb-10">
       Din riktiga julklapp är fortfarande på väg – men jag ville att du skulle få öppna och utforska den redan idag.
     </p>
 
     <button
       type="button"
       id="continue-btn"
-      class="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_40px_-10px_rgba(255,220,210,0.42)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
+      class="group inline-flex items-center gap-3 px-9 py-4 rounded-full bg-white text-[#120810] font-semibold text-base sm:text-lg tracking-tight shadow-[0_14px_40px_-10px_rgba(255,220,210,0.42)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
     >
       Fortsätt
-      <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
       </svg>
     </button>
@@ -307,10 +307,10 @@
       <button
         type="button"
         id="unwrap-btn"
-        class="pointer-events-auto group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-[#120810] font-semibold text-sm tracking-tight shadow-[0_14px_42px_-10px_rgba(255,220,210,0.45)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
+        class="pointer-events-auto group inline-flex items-center gap-3 px-9 py-4 rounded-full bg-white text-[#120810] font-semibold text-base sm:text-lg tracking-tight shadow-[0_14px_42px_-10px_rgba(255,220,210,0.45)] transition-all duration-300 hover:scale-[1.04] hover:bg-rose-50 focus:outline-none"
       >
         Öppna din julklapp
-        <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
         </svg>
       </button>
@@ -318,85 +318,85 @@
   </section>
 
   <!-- ==================== STAGE 2: 3D PRODUCT REVEAL ==================== -->
-  <section id="reveal-stage" class="stage-hidden opacity-0 transition-opacity duration-1000 relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <section id="reveal-stage" class="stage-hidden opacity-0 transition-opacity duration-1000 relative z-10 max-w-[88rem] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <!-- Top Editorial Navigation Bar -->
-    <header class="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
+    <header class="flex items-center justify-between gap-4 pb-5 border-b border-white/15">
       <div class="flex items-center gap-3">
-        <span class="w-2 h-2 rounded-full" id="header-dot" style="background: var(--led-accent); box-shadow: 0 0 12px var(--led-accent);"></span>
-        <span class="font-mono-tech text-[11px] tracking-[0.2em] uppercase text-white/85">Veolumi Pro</span>
+        <span class="w-2.5 h-2.5 rounded-full" id="header-dot" style="background: var(--led-accent); box-shadow: 0 0 12px var(--led-accent);"></span>
+        <span class="font-mono-tech text-sm sm:text-base tracking-[0.18em] uppercase text-white/95 font-medium">Veolumi Pro</span>
       </div>
-      <div class="hidden sm:flex items-center gap-3 font-mono-tech text-[10px] tracking-[0.16em] uppercase text-rose-100/55">
+      <div class="hidden sm:flex items-center gap-4 font-mono-tech text-xs sm:text-sm tracking-[0.14em] uppercase text-rose-100/75">
         <span>God Jul, Mamma</span>
-        <span class="text-white/25">/</span>
+        <span class="text-white/30">/</span>
         <a href="#about-section" class="hover:text-white transition-colors">Om masken ↓</a>
       </div>
-      <button type="button" id="replay-btn" class="glass-pill px-3.5 py-1.5 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+      <button type="button" id="replay-btn" class="glass-pill px-4 sm:px-5 py-2 sm:py-2.5 rounded-full font-mono-tech text-xs sm:text-sm tracking-[0.12em] uppercase text-rose-50/90 font-medium">
         Stäng paket
       </button>
     </header>
 
     <!-- Editorial Title -->
-    <div class="text-center pt-7 pb-3 sm:pt-9 sm:pb-4 max-w-2xl mx-auto">
-      <p class="font-mono-tech text-[10px] tracking-[0.24em] uppercase text-amber-200/80 mb-2">
+    <div class="text-center pt-7 pb-3 sm:pt-9 sm:pb-4 max-w-3xl mx-auto">
+      <p class="font-mono-tech text-xs sm:text-sm tracking-[0.22em] uppercase text-amber-200/90 mb-2.5 font-medium">
         Din Julklapp i 3D
       </p>
-      <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[4.25rem] leading-[0.96] font-semibold tracking-tight text-white">
+      <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[4.85rem] leading-[0.98] font-semibold tracking-tight text-white">
         Veolumi <span class="italic font-medium text-rose-100">LED Face Mask</span>
       </h1>
-      <p class="mt-3 text-sm sm:text-[15px] text-rose-100/70 leading-relaxed max-w-lg mx-auto">
+      <p class="mt-3.5 text-base sm:text-lg lg:text-xl text-rose-100/85 leading-relaxed max-w-2xl mx-auto">
         Snurra på masken i 360°, kika in på insidans LED-dioder och testa alla 7 ljuslägen medan paketet är på väg.
       </p>
     </div>
 
     <!-- Hero 3D Stage + Floating HUD Callouts -->
-    <div class="relative mt-2 mb-5">
-      <div class="hud-callout hidden lg:block absolute left-0 top-12 z-20 w-56 rounded-2xl p-4">
-        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+    <div class="relative mt-2 mb-6">
+      <div class="hud-callout hidden lg:block absolute left-0 top-8 z-20 w-60 xl:w-72 rounded-2xl p-4 xl:p-5">
+        <div class="flex items-center justify-between font-mono-tech text-xs xl:text-sm tracking-[0.1em] text-rose-100/70 mb-2">
           <span>[ OPT_01 ]</span>
-          <span id="hud-nm" class="text-white font-medium">630 nm</span>
+          <span id="hud-nm" class="text-white font-semibold">630 nm</span>
         </div>
-        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">7 Våglängder</h3>
-        <p id="hud-effect" class="text-[11px] text-rose-100/65 leading-relaxed">
-          Rött ljus stödjer kollagen & hudens fasthet.
+        <h3 class="text-sm xl:text-base font-semibold tracking-wide text-white uppercase mb-1.5">7 Våglängder</h3>
+        <p id="hud-effect" class="text-sm xl:text-[15px] text-rose-50/85 leading-relaxed">
+          Rött ljus stödjer kollagen &amp; hudens fasthet.
         </p>
       </div>
 
-      <div class="hud-callout hidden lg:block absolute left-0 bottom-16 z-20 w-56 rounded-2xl p-4">
-        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+      <div class="hud-callout hidden lg:block absolute left-0 bottom-14 z-20 w-60 xl:w-72 rounded-2xl p-4 xl:p-5">
+        <div class="flex items-center justify-between font-mono-tech text-xs xl:text-sm tracking-[0.1em] text-rose-100/70 mb-2">
           <span>[ LED_02 ]</span>
-          <span class="text-white font-medium">129 st</span>
+          <span class="text-white font-semibold">129 st</span>
         </div>
-        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">Inre Diodmatris</h3>
-        <p class="text-[11px] text-rose-100/65 leading-relaxed">
+        <h3 class="text-sm xl:text-base font-semibold tracking-wide text-white uppercase mb-1.5">Inre Diodmatris</h3>
+        <p class="text-sm xl:text-[15px] text-rose-50/85 leading-relaxed">
           LED-lampor monterade i den mjuka insidan. Tryck på “Insidan” nedan!
         </p>
       </div>
 
-      <div class="hud-callout hidden lg:block absolute right-0 top-12 z-20 w-56 rounded-2xl p-4">
-        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+      <div class="hud-callout hidden lg:block absolute right-0 top-8 z-20 w-60 xl:w-72 rounded-2xl p-4 xl:p-5">
+        <div class="flex items-center justify-between font-mono-tech text-xs xl:text-sm tracking-[0.1em] text-rose-100/70 mb-2">
           <span>[ PWR_03 ]</span>
-          <span class="text-white font-medium">35 mW/cm²</span>
+          <span class="text-white font-semibold">35 mW/cm²</span>
         </div>
-        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">10 Minuter / Dag</h3>
-        <p class="text-[11px] text-rose-100/65 leading-relaxed">
+        <h3 class="text-sm xl:text-base font-semibold tracking-wide text-white uppercase mb-1.5">10 Minuter / Dag</h3>
+        <p class="text-sm xl:text-[15px] text-rose-50/85 leading-relaxed">
           Jämn ljusstyrka för en avkopplande hemmabehandling utan krångel.
         </p>
       </div>
 
-      <div class="hud-callout hidden lg:block absolute right-0 bottom-16 z-20 w-56 rounded-2xl p-4">
-        <div class="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.16em] text-rose-100/45 mb-1.5">
+      <div class="hud-callout hidden lg:block absolute right-0 bottom-14 z-20 w-60 xl:w-72 rounded-2xl p-4 xl:p-5">
+        <div class="flex items-center justify-between font-mono-tech text-xs xl:text-sm tracking-[0.1em] text-rose-100/70 mb-2">
           <span>[ MAT_04 ]</span>
-          <span class="text-white font-medium">2-lagers</span>
+          <span class="text-white font-semibold">2-lagers</span>
         </div>
-        <h3 class="text-xs font-semibold tracking-wide text-white uppercase mb-1">Dubbelt Silikon</h3>
-        <p class="text-[11px] text-rose-100/65 leading-relaxed">
-          Pärlvit utsida med roséguld-mönster & rosa, hudvänlig insida med dubbla band.
+        <h3 class="text-sm xl:text-base font-semibold tracking-wide text-white uppercase mb-1.5">Dubbelt Silikon</h3>
+        <p class="text-sm xl:text-[15px] text-rose-50/85 leading-relaxed">
+          Pärlvit utsida med roséguld-mönster &amp; rosa, hudvänlig insida med dubbla band.
         </p>
       </div>
 
       <div id="canvas-container" class="mx-auto"></div>
 
-      <div class="pointer-events-none flex items-center justify-center gap-2 font-mono-tech text-[10px] tracking-[0.16em] uppercase text-rose-100/45 -mt-3 mb-4">
+      <div class="pointer-events-none flex items-center justify-center gap-3 font-mono-tech text-xs sm:text-sm tracking-[0.14em] uppercase text-rose-100/65 -mt-2 mb-4">
         <span>Dra för att rotera</span>
         <span>•</span>
         <span>Scrolla / nyp för zoom</span>
@@ -404,152 +404,152 @@
     </div>
 
     <!-- Camera Presets & View Controls -->
-    <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-      <button type="button" data-cam="threequarter" class="cam-btn glass-pill active px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-7">
+      <button type="button" data-cam="threequarter" class="cam-btn glass-pill active px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
         3/4-Vy
       </button>
-      <button type="button" data-cam="front" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+      <button type="button" data-cam="front" class="cam-btn glass-pill px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
         Framifrån
       </button>
-      <button type="button" data-cam="back" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+      <button type="button" data-cam="back" class="cam-btn glass-pill px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
         Insidan · 129 LED
       </button>
-      <button type="button" data-cam="side" class="cam-btn glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
-        Sida & Band
+      <button type="button" data-cam="side" class="cam-btn glass-pill px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
+        Sida &amp; Band
       </button>
-      <span class="hidden sm:inline-block w-px h-5 bg-white/15 mx-1"></span>
-      <button type="button" id="xray-btn" class="glass-pill px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+      <span class="hidden sm:inline-block w-px h-6 bg-white/20 mx-1"></span>
+      <button type="button" id="xray-btn" class="glass-pill px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
         Lys igenom
       </button>
-      <button type="button" id="spin-btn" class="glass-pill active px-3.5 py-2 rounded-full font-mono-tech text-[10px] tracking-[0.14em] uppercase text-rose-100/80">
+      <button type="button" id="spin-btn" class="glass-pill active px-4 sm:px-5 py-2.5 sm:py-3 rounded-full font-mono-tech text-xs sm:text-sm font-medium tracking-[0.1em] uppercase text-rose-50/90">
         Auto-rotation: På
       </button>
     </div>
 
     <!-- Interactive 7-Wavelength Dock -->
-    <div class="glass-surface rounded-3xl p-4 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-1">
-        <div class="flex items-center gap-2.5">
-          <span id="active-nm-pill" class="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white">
+    <div class="glass-surface rounded-3xl p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 px-1">
+        <div class="flex items-center gap-3">
+          <span id="active-nm-pill" class="font-mono-tech text-sm sm:text-base font-semibold px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-white">
             630 nm
           </span>
-          <h2 id="active-mode-title" class="text-sm sm:text-base font-semibold text-white">Rött ljus</h2>
+          <h2 id="active-mode-title" class="text-lg sm:text-xl font-semibold text-white">Rött ljus</h2>
         </div>
-        <p id="active-mode-effect" class="text-xs sm:text-[13px] text-amber-100/85">
-          Stödjer kollagenproduktion & hudens fasthet
+        <p id="active-mode-effect" class="text-sm sm:text-base lg:text-lg text-amber-100/95">
+          Stödjer kollagenproduktion &amp; hudens fasthet
         </p>
       </div>
 
-      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="led-buttons">
-        <button type="button" style="--btn-color:#ff2e63" data-color="#ff2e63" data-glow="rgba(255,46,99,0.32)" data-soft="rgba(255,46,99,0.12)" data-nm="630 nm" data-label="Rött ljus" data-effect="Stödjer kollagenproduktion & hudens fasthet" class="led-btn active rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#ff2e63] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Röd</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">630</span>
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 sm:gap-3" id="led-buttons">
+        <button type="button" style="--btn-color:#ff2e63" data-color="#ff2e63" data-glow="rgba(255,46,99,0.32)" data-soft="rgba(255,46,99,0.12)" data-nm="630 nm" data-label="Rött ljus" data-effect="Stödjer kollagenproduktion & hudens fasthet" class="led-btn active rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#ff2e63] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Röd</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">630</span>
         </button>
 
-        <button type="button" style="--btn-color:#dc2626" data-color="#d92646" data-glow="rgba(220,38,38,0.28)" data-soft="rgba(185,28,28,0.14)" data-nm="849 nm" data-label="Nära Infraröd" data-effect="Djup hudreparation & cirkulation (osynligt ljus — visas i djuprött)" class="led-btn rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#991b1b] border border-red-400/50 block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Infraröd</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">849</span>
+        <button type="button" style="--btn-color:#dc2626" data-color="#d92646" data-glow="rgba(220,38,38,0.28)" data-soft="rgba(185,28,28,0.14)" data-nm="849 nm" data-label="Nära Infraröd" data-effect="Djup hudreparation & cirkulation (osynligt ljus — visas i djuprött)" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#991b1b] border border-red-400/60 block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Infraröd</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">849</span>
         </button>
 
-        <button type="button" style="--btn-color:#facc15" data-color="#facc15" data-glow="rgba(250,204,21,0.24)" data-soft="rgba(234,179,8,0.10)" data-nm="590 nm" data-label="Gult ljus" data-effect="Ljusar upp pigmentering & ger strålande lyster" class="led-btn rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#facc15] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Gul</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">590</span>
+        <button type="button" style="--btn-color:#facc15" data-color="#facc15" data-glow="rgba(250,204,21,0.24)" data-soft="rgba(234,179,8,0.10)" data-nm="590 nm" data-label="Gult ljus" data-effect="Ljusar upp pigmentering & ger strålande lyster" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#facc15] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Gul</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">590</span>
         </button>
 
-        <button type="button" style="--btn-color:#22c55e" data-color="#22c55e" data-glow="rgba(34,197,94,0.25)" data-soft="rgba(22,163,74,0.10)" data-nm="550 nm" data-label="Grönt ljus" data-effect="Lugnar huden, dämpar rodnad & jämnar ut hudtonen" class="led-btn rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#22c55e] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Grön</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">550</span>
+        <button type="button" style="--btn-color:#22c55e" data-color="#22c55e" data-glow="rgba(34,197,94,0.25)" data-soft="rgba(22,163,74,0.10)" data-nm="550 nm" data-label="Grönt ljus" data-effect="Lugnar huden, dämpar rodnad & jämnar ut hudtonen" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#22c55e] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Grön</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">550</span>
         </button>
 
-        <button type="button" style="--btn-color:#06b6d4" data-color="#06b6d4" data-glow="rgba(6,182,212,0.26)" data-soft="rgba(8,145,178,0.12)" data-nm="490 nm" data-label="Cyan ljus" data-effect="Renar & lugnar känsliga eller irriterade hudområden" class="led-btn rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#06b6d4] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Cyan</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">490</span>
+        <button type="button" style="--btn-color:#06b6d4" data-color="#06b6d4" data-glow="rgba(6,182,212,0.26)" data-soft="rgba(8,145,178,0.12)" data-nm="490 nm" data-label="Cyan ljus" data-effect="Renar & lugnar känsliga eller irriterade hudområden" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#06b6d4] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Cyan</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">490</span>
         </button>
 
-        <button type="button" style="--btn-color:#3b82f6" data-color="#3b82f6" data-glow="rgba(59,130,246,0.28)" data-soft="rgba(37,99,235,0.13)" data-nm="460 nm" data-label="Blått ljus" data-effect="Motverkar orenheter & balanserar talgproduktionen" class="led-btn rounded-2xl p-2.5 text-center">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#3b82f6] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Blå</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">460</span>
+        <button type="button" style="--btn-color:#3b82f6" data-color="#3b82f6" data-glow="rgba(59,130,246,0.28)" data-soft="rgba(37,99,235,0.13)" data-nm="460 nm" data-label="Blått ljus" data-effect="Motverkar orenheter & balanserar talgproduktionen" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#3b82f6] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Blå</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">460</span>
         </button>
 
-        <button type="button" style="--btn-color:#a855f7" data-color="#a855f7" data-glow="rgba(168,85,247,0.30)" data-soft="rgba(147,51,234,0.13)" data-nm="420 nm" data-label="Violett ljus" data-effect="Stärker hudbarriären & främjar hudens helhetshälsa" class="led-btn rounded-2xl p-2.5 text-center col-span-2 sm:col-span-1">
-          <span class="led-dot w-4 h-4 rounded-full bg-[#a855f7] block mx-auto mb-1.5"></span>
-          <span class="text-[11px] font-semibold text-white block leading-tight">Violett</span>
-          <span class="font-mono-tech text-[9px] text-white/45 block mt-0.5">420</span>
+        <button type="button" style="--btn-color:#a855f7" data-color="#a855f7" data-glow="rgba(168,85,247,0.30)" data-soft="rgba(147,51,234,0.13)" data-nm="420 nm" data-label="Violett ljus" data-effect="Stärker hudbarriären & främjar hudens helhetshälsa" class="led-btn rounded-2xl p-3 sm:p-3.5 text-center col-span-2 sm:col-span-1">
+          <span class="led-dot w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#a855f7] block mx-auto mb-2"></span>
+          <span class="text-sm sm:text-base font-semibold text-white block leading-tight">Violett</span>
+          <span class="font-mono-tech text-xs sm:text-sm text-white/70 block mt-1">420</span>
         </button>
       </div>
     </div>
 
     <!-- Mobile Spec Cards -->
-    <div class="grid grid-cols-2 gap-3 mt-4 lg:hidden">
-      <div class="hud-callout rounded-2xl p-3.5">
-        <span class="font-mono-tech text-[9px] tracking-[0.16em] text-rose-100/45">[ LED_02 ]</span>
-        <p class="text-sm font-semibold text-white mt-0.5">129 dioder</p>
-        <p class="text-[11px] text-rose-100/60 mt-0.5">Inbyggda på insidan</p>
+    <div class="grid grid-cols-2 gap-3.5 mt-4 lg:hidden">
+      <div class="hud-callout rounded-2xl p-4">
+        <span class="font-mono-tech text-xs tracking-[0.12em] text-rose-100/65">[ LED_02 ]</span>
+        <p class="text-lg font-semibold text-white mt-1">129 dioder</p>
+        <p class="text-sm text-rose-100/75 mt-0.5">Inbyggda på insidan</p>
       </div>
-      <div class="hud-callout rounded-2xl p-3.5">
-        <span class="font-mono-tech text-[9px] tracking-[0.16em] text-rose-100/45">[ PWR_03 ]</span>
-        <p class="text-sm font-semibold text-white mt-0.5">35 mW/cm²</p>
-        <p class="text-[11px] text-rose-100/60 mt-0.5">Ca 10 min / dag</p>
+      <div class="hud-callout rounded-2xl p-4">
+        <span class="font-mono-tech text-xs tracking-[0.12em] text-rose-100/65">[ PWR_03 ]</span>
+        <p class="text-lg font-semibold text-white mt-1">35 mW/cm²</p>
+        <p class="text-sm text-rose-100/75 mt-0.5">Ca 10 min / dag</p>
       </div>
     </div>
 
     <!-- ==================== EDITORIAL ABOUT SECTION ==================== -->
-    <article id="about-section" class="mt-6 glass-surface rounded-3xl p-6 sm:p-9 lg:p-11">
+    <article id="about-section" class="mt-7 glass-surface rounded-3xl p-6 sm:p-10 lg:p-12">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div class="lg:col-span-5">
-          <p class="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-amber-200/80 mb-3">
+          <p class="font-mono-tech text-xs sm:text-sm tracking-[0.2em] uppercase text-amber-200/90 mb-3 font-medium">
             [ Översikt ] Om Veolumi
           </p>
-          <h2 class="font-editorial text-4xl sm:text-[2.75rem] leading-[1.02] font-semibold text-white mb-4">
+          <h2 class="font-editorial text-4xl sm:text-5xl lg:text-[3.3rem] leading-[1.03] font-semibold text-white mb-5">
             Design, teknik &amp; <span class="italic font-medium text-rose-200">verkliga resultat.</span>
           </h2>
-          <div class="editorial-accent-line h-px w-24 mb-6"></div>
+          <div class="editorial-accent-line h-px w-28 mb-7"></div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-              <span class="font-mono-tech text-[9px] tracking-[0.14em] uppercase text-white/45 block">Komfort</span>
-              <span class="text-xs font-semibold text-white mt-0.5 block">Ultralätt &amp; trådlös</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3.5">
+              <span class="font-mono-tech text-xs sm:text-[13px] tracking-[0.1em] uppercase text-white/60 block">Komfort</span>
+              <span class="text-sm sm:text-base font-semibold text-white mt-1 block">Ultralätt &amp; trådlös</span>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-              <span class="font-mono-tech text-[9px] tracking-[0.14em] uppercase text-white/45 block">Säkerhet</span>
-              <span class="text-xs font-semibold text-white mt-0.5 block">Inbyggt ögonskydd</span>
+            <div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3.5">
+              <span class="font-mono-tech text-xs sm:text-[13px] tracking-[0.1em] uppercase text-white/60 block">Säkerhet</span>
+              <span class="text-sm sm:text-base font-semibold text-white mt-1 block">Inbyggt ögonskydd</span>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-              <span class="font-mono-tech text-[9px] tracking-[0.14em] uppercase text-white/45 block">Timer</span>
-              <span class="text-xs font-semibold text-white mt-0.5 block">Auto-avstängning</span>
+            <div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3.5">
+              <span class="font-mono-tech text-xs sm:text-[13px] tracking-[0.1em] uppercase text-white/60 block">Timer</span>
+              <span class="text-sm sm:text-base font-semibold text-white mt-1 block">Auto-avstängning</span>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-              <span class="font-mono-tech text-[9px] tracking-[0.14em] uppercase text-white/45 block">Styrning</span>
-              <span class="text-xs font-semibold text-white mt-0.5 block">Enknappsfunktion</span>
+            <div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3.5">
+              <span class="font-mono-tech text-xs sm:text-[13px] tracking-[0.1em] uppercase text-white/60 block">Styrning</span>
+              <span class="text-sm sm:text-base font-semibold text-white mt-1 block">Enknappsfunktion</span>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 divide-y divide-white/10">
-          <div class="pb-6 flex gap-4 sm:gap-5">
-            <span class="editorial-num font-mono-tech text-[11px] font-medium pt-1 shrink-0">01</span>
-            <p class="text-[14px] sm:text-[15px] text-rose-50/85 leading-[1.75]">
+        <div class="lg:col-span-7 divide-y divide-white/15">
+          <div class="pb-7 flex gap-5">
+            <span class="editorial-num font-mono-tech text-sm sm:text-base font-semibold pt-1.5 shrink-0">01</span>
+            <p class="text-base sm:text-lg lg:text-[1.22rem] text-rose-50/90 leading-[1.7]">
               Denna mask kombinerar stilren design, kliniskt beprövad teknik och verkliga hudfördelar i en kraftfull enhet. Med 7 olika LED-ljusvåglängder riktar den in sig på ett brett spektrum av hudproblem – från akne och rodnad till fina linjer och glåmighet – vilket gör den idealisk både för förebyggande vård och målinriktad behandling.
             </p>
           </div>
 
-          <div class="py-6 flex gap-4 sm:gap-5">
-            <span class="editorial-num font-mono-tech text-[11px] font-medium pt-1 shrink-0">02</span>
+          <div class="py-7 flex gap-5">
+            <span class="editorial-num font-mono-tech text-sm sm:text-base font-semibold pt-1.5 shrink-0">02</span>
             <!-- Obs: om du vill matcha 129-dioderssiffran i 3D-vyn, byt "7 jämnt fördelade LED-lampor" mot "129 jämnt fördelade LED-lampor" -->
-            <p class="text-[14px] sm:text-[15px] text-rose-50/85 leading-[1.75]">
+            <p class="text-base sm:text-lg lg:text-[1.22rem] text-rose-50/90 leading-[1.7]">
               Det som särskiljer Veolumi är dess fullständiga ansiktstäckning med 7 jämnt fördelade LED-lampor, vilket säkerställer en optimal och jämn ljusfördelning över hela ansiktet. Till skillnad från klumpigare modeller är masken ultralätt och trådlös, vilket ger en bekväm, handsfree-upplevelse. Användare uppskattar särskilt det inbyggda ögonskyddet, den automatiska avstängningstimern och den lättanvända enknappsfunktionen.
             </p>
           </div>
 
-          <div class="pt-6 flex gap-4 sm:gap-5">
-            <span class="editorial-num font-mono-tech text-[11px] font-medium pt-1 shrink-0">03</span>
-            <p class="text-[14px] sm:text-[15px] text-rose-50/85 leading-[1.75]">
+          <div class="pt-7 flex gap-5">
+            <span class="editorial-num font-mono-tech text-sm sm:text-base font-semibold pt-1.5 shrink-0">03</span>
+            <p class="text-base sm:text-lg lg:text-[1.22rem] text-rose-50/90 leading-[1.7]">
               I våra tester rapporterade användare synliga förbättringar i hudton, struktur och klarhet redan efter några veckor. Med sin premiumkvalitet, höga effektivitet och överkomliga pris erbjuder Veolumi den bästa balansen mellan prestanda, säkerhet och värde på marknaden idag.
             </p>
           </div>
@@ -558,14 +558,14 @@
     </article>
 
     <!-- Personal Christmas Note -->
-    <footer class="mt-5 mb-4 glass-surface rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <footer class="mt-6 mb-5 glass-surface rounded-3xl p-6 sm:p-8 lg:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
       <div>
-        <p class="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-amber-200/75 mb-1.5">En hälsning till dig</p>
-        <p class="font-editorial text-2xl sm:text-[1.7rem] text-white leading-snug">
+        <p class="font-mono-tech text-xs sm:text-sm tracking-[0.2em] uppercase text-amber-200/85 mb-2 font-medium">En hälsning till dig</p>
+        <p class="font-editorial text-2xl sm:text-3xl lg:text-[2.2rem] text-white leading-snug">
           “Hoppas den här ger dig en riktigt skön paus i vardagen. <span class="italic text-rose-200">God Jul, älskade mamma!</span>”
         </p>
       </div>
-      <p class="text-[11px] text-rose-100/50 md:max-w-[240px] leading-relaxed md:text-right">
+      <p class="text-sm sm:text-[15px] text-rose-100/75 md:max-w-[300px] leading-relaxed md:text-right">
         Tips: Blunda eller använd ögonskydd under sessionen och ladda inte kontrollenheten medan masken används.
       </p>
     </footer>
@@ -730,7 +730,7 @@
     let giftPointerX = 0, giftPointerY = 0;
     let giftSmoothYaw = -0.52, giftSmoothPitch = 0.28;
     let giftHoverBoost = 0;
-    let giftBaseCamDist = 5.1;
+    let giftBaseCamDist = 6.15;
 
     // Linear-space color helper so Three.js r128 + sRGBEncoding keeps rich deep ruby tones
     function linearColor(hex) {
@@ -911,8 +911,8 @@
 
     function updateGiftCamDist() {
       const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      // Keep the freely floating box grand & large on desktop, nicely framed on mobile portrait
-      giftBaseCamDist = aspect < 0.85 ? Math.min(8.2, Math.max(5.5, 4.4 / aspect)) : 4.95;
+      // Balanced framing with comfortable negative space around the floating box on TV & desktop
+      giftBaseCamDist = aspect < 0.85 ? Math.min(9.4, Math.max(6.4, 5.2 / aspect)) : 6.15;
     }
 
     function resizeGift3D() {
@@ -956,8 +956,8 @@
 
       giftScene = new THREE.Scene();
       giftCamera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 45);
-      giftCamera.position.set(0, 0.72, giftBaseCamDist);
-      giftCamera.lookAt(0, -0.05, 0);
+      giftCamera.position.set(0, 0.88, giftBaseCamDist);
+      giftCamera.lookAt(0, -0.04, 0);
 
       giftRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       giftRenderer.setSize(initW, initH);
@@ -1315,8 +1315,8 @@
         giftBurstPoints.material.opacity = 0;
         giftFloorGlowMat.opacity = 0.30 + 0.09 * Math.sin(t * 1.35);
 
-        giftCamera.position.set(0, 0.72, giftBaseCamDist);
-        giftCamera.lookAt(0, -0.05, 0);
+        giftCamera.position.set(0, 0.88, giftBaseCamDist);
+        giftCamera.lookAt(0, -0.04, 0);
 
       } else if (giftAnimState === 'charging') {
         giftStateElapsed += dt;
@@ -1340,7 +1340,7 @@
         giftInnerGlowMat.opacity = p * 0.92;
         giftInnerLight.intensity = p * 5.2;
         giftFloorGlowMat.opacity = 0.38 + p * 0.35;
-        giftCamera.position.z = giftBaseCamDist + p * 0.4;
+        giftCamera.position.z = giftBaseCamDist + p * 0.45;
 
       } else if (giftAnimState === 'opening') {
         giftStateElapsed += dt;
@@ -1382,9 +1382,9 @@
         }
         giftBurstGeo.attributes.position.needsUpdate = true;
 
-        giftCamera.position.z = (giftBaseCamDist + 0.4) - easeOut * 2.2;
-        giftCamera.position.y = 0.72 + easeOut * 0.98;
-        giftCamera.lookAt(0, -0.05 + easeOut * 0.35, 0);
+        giftCamera.position.z = (giftBaseCamDist + 0.45) - easeOut * 2.8;
+        giftCamera.position.y = 0.88 + easeOut * 0.92;
+        giftCamera.lookAt(0, -0.04 + easeOut * 0.35, 0);
       }
 
       if (giftOrbitPoints) {
@@ -1906,7 +1906,7 @@
       }
       const container = document.getElementById('canvas-container');
       if (typeof THREE === 'undefined') {
-        container.innerHTML = '<div class="h-full flex items-center justify-center text-sm text-rose-100/70 px-6 text-center">Kunde inte ladda 3D-biblioteket just nu. Ladda om sidan och försök igen.</div>';
+        container.innerHTML = '<div class="h-full flex items-center justify-center text-base text-rose-100/80 px-6 text-center">Kunde inte ladda 3D-biblioteket just nu. Ladda om sidan och försök igen.</div>';
         return;
       }
       isInitialized3D = true;
